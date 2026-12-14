@@ -489,7 +489,7 @@ html,body{scrollbar-width:none}
   </div>
   <div id="dashboardScreen" class="appScreen">
     <div class="screenHead"><div class="screenTitle">👤 DASHBOARD</div><div class="screenSub">Tumhari profile, kamai aur progress</div></div>
-    <div class="screenScroll" id="dashboardContent"></div>
+    <div class="screenScroll"><div id="dashboardContent"></div><div class="adSlotReserved" id="adSlotDashboardNative" aria-label="Sponsored"><small>Sponsored</small></div></div>
   </div>
   <div id="memoryGame">
     <div class="memoryHead"><div style="width:34px"></div><div class="memoryTitle">🧠 MEMORY MATCH</div><button class="iconBtn" id="memoryClose" aria-label="Close">✕</button></div>
@@ -1256,10 +1256,31 @@ var CONFIG = {
      Blogger theme: Layout gadget boxes (#pbBar holds 320x50 + 468x60, #pbMidWrap holds 300x250).
      Plain HTML file: <template id="ad300x250"> / ad320x50 / ad468x60, each run in its own small iframe. */
   function bannerCode(id) { var t = document.getElementById(id); if (!t) return ""; var c = (t.innerHTML || "").trim(); return /PASTE ADSTERRA/i.test(c) ? "" : c; }
+  function adFrameFilled(f) {
+    try {
+      var d = f.contentDocument; if (!d || !d.body) return false;
+      var els = d.body.querySelectorAll("iframe,img");
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i], src = e.getAttribute("src") || "";
+        if (src && src !== "about:blank" && (e.offsetWidth > 20 || e.width > 20)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function watchAdFrame(f, box, display) {
+    var tries = 0;
+    box.style.display = "none";
+    var timer = setInterval(function () {
+      tries++;
+      if (adFrameFilled(f)) { box.style.display = display; clearInterval(timer); }
+      else if (tries >= 60) clearInterval(timer); /* 30s tak no-fill = blank box/strip hidden rahegi */
+    }, 500);
+  }
   function bannerFrame(code, w, h) {
     var f = document.createElement("iframe"); f.width = w; f.height = h; f.setAttribute("scrolling", "no"); f.setAttribute("frameborder", "0");
     f.style.cssText = "border:0;display:block;margin:0 auto;width:" + w + "px;height:" + h + "px;background:transparent";
-    f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>' + code + '</body></html>';
+    /* Same-domain ad page: Adsterra ko real github.io URL/referrer milta hai (srcdoc = about:srcdoc blank issue). */
+    f.src = code.indexOf("a35c7c35b7e3cc0d4e4dc1c24da4b1aa") >= 0 ? "ad-320x50.html" : code.indexOf("7c2e1a5d07c53ba5e2ff6b9db8d1c9f5") >= 0 ? "ad-468x60.html" : "ad-300x250.html";
     return f;
   }
   function hasGadget(id) { var e = document.getElementById(id); return !!(e && e.querySelector(".widget")); }
@@ -1272,7 +1293,7 @@ var CONFIG = {
       return;
     }
     var big = bannerCode("ad468x60"), small = bannerCode("ad320x50"), code = wide && big ? big : small || (wide ? big : "");
-    if (code) { var w = code === big ? 468 : 320, h = code === big ? 60 : 50; bar.appendChild(bannerFrame(code, w, h)); bar.style.display = "block"; }
+    if (code) { var w = code === big ? 468 : 320, h = code === big ? 60 : 50; var bf = bannerFrame(code, w, h); bar.appendChild(bf); watchAdFrame(bf, bar, "block"); }
     var mid = bannerCode("ad300x250");
     if (mid) { var card = document.createElement("div"); card.className = "pbCard"; card.innerHTML = '<div class="pbLbl">SPONSORED</div>'; card.appendChild(bannerFrame(mid, 300, 250));
       $("list").insertBefore(card, rows[3] || null); }
@@ -1300,28 +1321,18 @@ var CONFIG = {
     if (ms <= 0) return "Ready! Play now";
     var s = Math.ceil(ms / 1000); return "Ready in " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
   }
-  /* Adsterra Native Banner for creatorstack02-dot.github.io.
-     One approved unit is lazy-loaded into the visible non-gameplay screen only.
-     A 45-second minimum gap prevents artificial reloads when switching screens. */
-  var nativeAdState = { slot: "", loadedAt: 0 };
+  /* Adsterra 300x250 Banner for creatorstack02-dot.github.io.
+     Same-domain ad page (real URL/referrer), har screen slot ek baar load hota hai.
+     Creative fill hone par hi box dikhta hai, warna blank Sponsored box hidden rehta hai. */
   function loadNativeAd(slotId) {
-    var slot = $(slotId); if (!slot) return;
-    if (slot.querySelector("iframe")) return;
-    var now = Date.now();
-    if (nativeAdState.loadedAt && nativeAdState.slot !== slotId && now - nativeAdState.loadedAt < 45000) {
-      slot.innerHTML = "<small>Sponsored</small>"; return;
-    }
-    ["adSlotBusinessNative", "adSlotMissionNative", "adSlotDashboardNative"].forEach(function (id) {
-      if (id !== slotId && $(id)) $(id).innerHTML = "<small>Sponsored</small>";
-    });
+    var slot = $(slotId); if (!slot || slot.querySelector("iframe")) return;
     slot.innerHTML = "<small>Sponsored</small>";
     var frame = document.createElement("iframe");
     frame.title = "Sponsored";
-    frame.loading = "lazy";
     frame.setAttribute("scrolling", "no");
-    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={key:"6f6b4d4a7efb5a8dba0b7b7ee1e8c30f",format:"iframe",height:250,width:300,params:{}};<\/script><script src="https://bauval.org/6f6b4d4a7efb5a8dba0b7b7ee1e8c30f/invoke.js"><\/script></body></html>';
+    frame.src = "ad-300x250.html";
     slot.appendChild(frame);
-    nativeAdState = { slot: slotId, loadedAt: now };
+    watchAdFrame(frame, slot, "flex");
   }
   function showScreen(name) {
     currentScreen = name;
@@ -1456,8 +1467,7 @@ var CONFIG = {
       '<div class="statBox"><small>VS Best Score</small><b class="gold">' + (S.vs.best || 0) + '</b></div>' +
       '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
       '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
-      '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>' +
-      '<div class="adSlotReserved" id="adSlotDashboardNative" aria-label="Sponsored"><small>Sponsored</small></div>';
+      '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>';
     $("saveDashName").onclick = function () {
       var v = $("dashName").value.replace(/[<>&"'\/\\]/g, "").trim().slice(0, 14);
       if (!v) { toast("Pehle naam likho"); return; }
