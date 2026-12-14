@@ -1088,7 +1088,7 @@ var CONFIG = {
     var sc = Math.floor(S.earned);
     auth(function (ok) { if (!ok) return done();
       fetch(DB + "/lb/" + S.uid + ".json?auth=" + S.tok, { method: "PUT", body: JSON.stringify({ n: S.name, c: S.cc, st: S.state || "", s: sc, l: S.look, t: { ".sv": "timestamp" } }) })
-        .then(function () { S.sent = sc; save(); done(); }).catch(done);
+        .then(function (r) { if (r.ok) { S.sent = sc; save(); } done(); }).catch(done);
     });
   }
   function askName(after) {
