@@ -31,8 +31,12 @@ body{height:100%}
 /* stage */
 #stage{position:relative;flex:0 0 auto;height:34dvh;height:34vh;min-height:190px;max-height:330px;background:#2b1a57 center/cover no-repeat;overflow:hidden}
 #stage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(18,11,38,.55));pointer-events:none}
-#heroWrap{position:absolute;left:50%;bottom:6px;height:90%;transform:translateX(-50%);z-index:2;animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#heroWrap{position:absolute;left:50%;bottom:6px;height:90%;transform:translateX(-50%);z-index:2;animation:sheruIdle 5.2s ease-in-out infinite;transform-origin:50% 100%;will-change:transform}
 @keyframes breathe{50%{transform:translateX(-50%) scale(1.015,.985)}}
+@keyframes sheruIdle{0%,100%{transform:translateX(calc(-50% - 16px)) translateY(0) rotate(-1.4deg)}25%{transform:translateX(calc(-50% - 5px)) translateY(-5px) rotate(.6deg) scale(1.01,.99)}50%{transform:translateX(calc(-50% + 16px)) translateY(0) rotate(1.4deg)}75%{transform:translateX(calc(-50% + 5px)) translateY(-5px) rotate(-.6deg) scale(1.01,.99)}}
+#heroWrap.cheer{animation:sheruCheer .72s ease-in-out 2}
+@keyframes sheruCheer{0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}35%{transform:translateX(-50%) translateY(-24px) rotate(-4deg) scale(1.05)}65%{transform:translateX(-50%) translateY(-8px) rotate(4deg) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#heroWrap,#heroWrap.cheer{animation:breathe 2.4s ease-in-out infinite}}
 #hero{height:100%;display:block;cursor:pointer;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45));transition:transform .08s;transform-origin:50% 100%}
 #hero.pop{transform:scale(1.08,.92)}
 #tapHint{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);border:2px solid #ffd84a;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:900;color:#ffd84a;animation:hint 1.2s infinite;pointer-events:none}
@@ -46,8 +50,7 @@ body{height:100%}
 .act{flex:1;border:2px solid #000;border-radius:14px;padding:7px 4px;font-weight:900;font-size:13px;line-height:1.1;color:#fff;box-shadow:0 4px 0 #000;cursor:pointer;text-align:center;font-family:inherit}
 .act small{display:block;font-size:10.5px;opacity:.9;font-weight:800}
 .act:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-#rainBtn{background:linear-gradient(#2fbf4a,#14892c)}
-#rainBtn.ready{animation:glow 1s infinite}
+#rainBtn{background:linear-gradient(#ff8a00,#e83e1d)}
 #rainBtn.wait{background:#3a3358;color:#bdb4d8}
 #boostBtn{background:linear-gradient(#ff5f9e,#d61d63)}
 @keyframes glow{50%{box-shadow:0 4px 0 #000,0 0 18px #7dff7a}}
@@ -197,7 +200,7 @@ html,body{scrollbar-width:none}
 #list{padding-bottom:96px}
 #pbBar{margin-bottom:calc(68px + env(safe-area-inset-bottom))}
 #actions{padding-bottom:8px}
-#gamesBtn{background:linear-gradient(#8b5cf6,#5b21b6)}
+#gamesBtn{background:linear-gradient(#7dff7a,#1fae3f);color:#062b10;animation:glow 1s infinite}
 #modal{z-index:32}
 #rain{z-index:28}
 #toast{z-index:45;max-width:92%;white-space:normal;text-align:center}
@@ -337,6 +340,17 @@ html,body{scrollbar-width:none}
 @keyframes rankPulse{50%{transform:scale(1.045);box-shadow:0 5px 0 #000,0 0 34px #7dff7a}}
 .stateRow{display:flex;gap:8px;margin-top:8px}
 .stateRow select{flex:1;min-width:0;border:3px solid #000;border-radius:13px;padding:10px;font-size:15px;font-weight:900;font-family:inherit;outline:none;background:#fff;color:#24164d}
+/* Reserved ad spaces (no ad network installed yet) */
+.adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px dashed rgba(255,216,74,.55);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:10px;overflow:hidden}
+.adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}
+#adSlotRankingNative{min-height:80px;margin-top:12px}
+#adSlotBusinessNative,#adSlotDashboardNative{min-height:90px}
+.rewardedAdSlot{width:100%;min-height:48px;margin-top:12px;border:2px dashed rgba(125,255,122,.65);border-radius:14px;background:rgba(0,0,0,.30);color:#c9f7c9;font-family:inherit;font-weight:900;padding:10px;cursor:default}
+.pathRow.me .pathNode{background:radial-gradient(circle at 35% 30%,#dcfce7,#22c55e 72%);box-shadow:0 5px 0 #000,0 0 22px #7dff7a}
+.pathRow.me .pathLabel{border-color:#7dff7a;background:rgba(20,83,45,.72)}
+.pathRow.pulse{animation:rankPulse .8s ease-in-out 2}
+#rankLoadMore{width:100%;margin:4px 0 12px;padding:12px;border:2px solid #000;border-radius:14px;background:linear-gradient(#ffe14a,#ff9d00);color:#000;font-family:inherit;font-weight:900;box-shadow:0 4px 0 #000;cursor:pointer}
+#rankLoadMore:disabled{background:#4a416b;color:#9a90bd;cursor:default}
 /* Chai Order VS */
 #vsGame{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#7c2d12 0,#3b1454 42%,#120b26 82%);overflow:hidden}
 #vsGame.show{display:flex}
@@ -420,8 +434,8 @@ html,body{scrollbar-width:none}
   </div>
   <div id="actions">
     <button class="act" id="rainBtn">🪙 GOLDEN COIN RUN<small id="rainSub">Ready!</small></button>
-    <button class="act" id="gamesBtn">🎮 GAMES<small>4 mini-games</small></button>
-    <button class="act" id="boostBtn">⚡ 2x INCOME<small id="boostSub">for 3 min</small></button>
+    <button class="act" id="gamesBtn">🎮 GAMES<small>3 mini-games</small></button>
+    <!-- Home rewarded-ad space: optional boost only, no forced banner on tap area --><button class="act" id="boostBtn" data-ad-slot="home-rewarded-boost">⚡ 2x INCOME<small id="boostSub">for 3 min</small></button>
   </div>
   <div id="listHead"><span>🏢 BUSINESSES</span><div id="multi"><button data-m="1" class="on">x1</button><button data-m="10">x10</button><button data-m="max">MAX</button></div></div>
   <div id="list"></div>
@@ -436,6 +450,8 @@ html,body{scrollbar-width:none}
     <div class="screenScroll">
       <div id="bizScreenList"></div>
       <div id="bizDetail" style="display:none"></div>
+      <!-- Future native ad code goes inside this reserved slot -->
+      <div class="adSlotReserved" id="adSlotBusinessNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
     </div>
   </div>
   <div id="missionScreen" class="appScreen">
@@ -448,20 +464,17 @@ html,body{scrollbar-width:none}
         <button class="playBtn2" id="playCoinRun">PLAY</button>
       </div>
       <div class="gameCard">
-        <div class="gameIcon">🙈</div>
-        <div class="gameInfo"><div class="gameName">Hide the Cash</div><div class="gameDesc">Income Tax raid! 5 second me 15 baar HIDE dabao.</div><div class="gameStatus" id="hideCashStatus">Ready!</div></div>
-        <button class="playBtn2" id="playHideCash">PLAY</button>
-      </div>
-      <div class="gameCard">
         <div class="gameIcon">🧠</div>
         <div class="gameInfo"><div class="gameName">Sheru Memory Match</div><div class="gameDesc">New game! Same business cards ke 6 pair milao.</div><div class="gameStatus" id="memoryStatus">Ready!</div></div>
         <button class="playBtn2" id="playMemory">PLAY</button>
       </div>
       <div class="gameCard">
         <div class="gameIcon">⚔️</div>
-        <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">Card choose karo, random opponent se 70 sec ki order battle! Tax Uncle sabse bada boss hai.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">Card choose karo, random opponent se 45 sec ki order battle! Tax Uncle sabse bada boss hai.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
         <button class="playBtn2" id="playVs">PLAY</button>
       </div>
+      <!-- Future native ad code goes inside this reserved slot -->
+      <div class="adSlotReserved" id="adSlotMissionNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
       <div class="sectionLabel">📅 AAJ KE MISSION</div>
       <div id="dailyMissions"></div>
     </div>
@@ -514,6 +527,8 @@ html,body{scrollbar-width:none}
     <div id="lbPodium"></div>
     <div id="lbMe"></div>
     <div id="lbList"></div>
+    <!-- Future native ad code goes inside this reserved slot -->
+    <div class="adSlotReserved" id="adSlotRankingNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
     <div id="lbFoot"></div>
   </div>
   <canvas id="fx"></canvas>
@@ -584,8 +599,8 @@ var CONFIG = {
 
   // WORLD LEADERBOARD (free Google Firebase). Leave empty = leaderboard off.
   // Setup guide is in the README that comes with this game.
-  FIREBASE_API_KEY: "",
-  FIREBASE_DB_URL: "",           // like https://your-project-default-rtdb.firebaseio.com
+  FIREBASE_API_KEY: "AIzaSyDPZ6gQ840-lUBKGizFVBwH0N6_aDwyv80",
+  FIREBASE_DB_URL: "https://playutsav-sheru-game-default-rtdb.asia-southeast1.firebasedatabase.app",
   TOP_TITLE: "THE REAL SHERU",   // title shown next to the #1 player
 
   SPLASH_LINE1: "SHERU BHAI",
@@ -593,7 +608,7 @@ var CONFIG = {
   SPLASH_NOTE: "From chai thela to golden airport!",
 
   OFFLINE_MAX_HOURS: 2,          // earnings while the game is closed
-  RAIN_EVERY_SEC: 240,           // Golden Coin Run bonus round cooldown
+  RAIN_EVERY_SEC: 250,           // Golden Coin Run bonus round cooldown
   BOOST_MINUTES: 3,              // 2x income boost length
   SAVE_KEY: "sheru_billionaire_v1"
 };
@@ -610,7 +625,7 @@ var CONFIG = {
             managers: B.map(function () { return 0; }), daily: null,
             mini: { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 },
             vs: { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 },
-            name: "", state: "", cc: "", uid: "", tok: "", rtok: "", exp: 0, sent: 0 };
+            name: "", state: "", cc: "", uid: "", tok: "", rtok: "", exp: 0, sent: 0, bestCombo: 0 };
   try { var sv = JSON.parse(localStorage.getItem(C.SAVE_KEY) || "null"); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
   if (!Array.isArray(S.lv)) S.lv = B.map(function (_, i) { return i === 0 ? 1 : 0; });
   while (S.lv.length < B.length) S.lv.push(0);
@@ -622,7 +637,7 @@ var CONFIG = {
   ["hideAt", "memoryAt", "memoryWins", "hideWins", "coinRuns"].forEach(function (k) { S.mini[k] = Math.max(0, +S.mini[k] || 0); });
   if (!S.vs || typeof S.vs !== "object") S.vs = {};
   ["wins", "losses", "draws", "best", "taxWins", "vsAt"].forEach(function (k) { S.vs[k] = Math.max(0, +S.vs[k] || 0); });
-  ["cash", "earned", "taps", "boostUntil", "blessUntil", "rainAt", "lastAd", "sent"].forEach(function (k) { S[k] = Math.max(0, +S[k] || 0); if (!isFinite(S[k])) S[k] = 0; });
+  ["cash", "earned", "taps", "boostUntil", "blessUntil", "rainAt", "lastAd", "sent", "bestCombo"].forEach(function (k) { S[k] = Math.max(0, +S[k] || 0); if (!isFinite(S[k])) S[k] = 0; });
   S.look = Math.max(0, Math.min(C.LOOKS.length - 1, Math.floor(+S.look || 0)));
   if (typeof S.name !== "string") S.name = "";
   if (typeof S.state !== "string") S.state = "";
@@ -744,11 +759,15 @@ var CONFIG = {
   stage.addEventListener("pointerdown", function (e) {
     if (pauseOpen) return;
     if (e.target.closest && e.target.closest(".stageCtl")) return;
+    lastTapAt = NOW();
     var combo = registerTapCombo();
     var critical = Math.random() < 0.05;
     var v = tapValue() * combo.mult * (critical ? 10 : 1); addCash(v); S.taps++; trackDaily("taps", 1);
-    if (critical) { if (navigator.vibrate) try { navigator.vibrate(60); } catch (err) {} beep(1400, .16, "triangle", .08); if (Math.random() < .6) sheruSay(pickLine(CRIT_LINES), true); }
-    else if (combo.milestone) sheruSay(combo.count + " combo! " + pickLine(COMBO_LINES), true);
+    if (combo.recordBroken) { sheruCheer(); sheruSay("Tune to record tod diya! 🏆 " + combo.count + " combo!", true); }
+    else if (combo.recordNear) sheruSay("Bas thoda aur, record paas hai! 🔥", true);
+    else if (critical) { sheruCheer(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (err) {} beep(1400, .16, "triangle", .08); if (Math.random() < .6) sheruSay(pickLine(CRIT_LINES), true); }
+    else if (combo.milestone) { sheruCheer(); sheruSay(combo.count + " combo! " + pickLine(COMBO_LINES), true); }
+    else if (combo.count >= 15 && S.taps % 20 === 0) sheruSay("New record bana de! 🔥");
     else if (S.taps % 25 === 0) sheruSay(pickLine(TAP_LINES));
     if (S.taps > 6) $("tapHint").style.display = "none";
     hero.classList.add("pop"); setTimeout(function () { hero.classList.remove("pop"); }, 80);
@@ -767,7 +786,7 @@ var CONFIG = {
   function nextModal() {
     var d = Q.shift(); if (!d) { open = false; $("modal").classList.remove("show"); return; }
     open = true; var box = $("box");
-    box.innerHTML = "<h2></h2>" + (d.img ? '<img alt="">' : "") + (d.text ? "<p></p>" : "") + (d.big ? '<div class="big"></div>' : "") + (d.html || "") + '<div id="btns"></div>';
+    box.innerHTML = "<h2></h2>" + (d.img ? '<img alt="">' : "") + (d.text ? "<p></p>" : "") + (d.big ? '<div class="big"></div>' : "") + (d.html || "") + '<div id="btns"></div>' + (d.rewardedAdSlot ? '<!-- Future rewarded ad button/code goes here --><button class="rewardedAdSlot" id="adSlotResultRewarded" disabled>🎁 Rewarded ad jald aayega</button>' : "");
     box.querySelector("h2").textContent = d.title; if (d.img) box.querySelector("img").src = d.img;
     if (d.text) box.querySelector("p").innerHTML = d.text; if (d.big) box.querySelector(".big").textContent = d.big;
     (d.btns || []).forEach(function (b) {
@@ -806,7 +825,7 @@ var CONFIG = {
   /* ---------- reward helper ---------- */
   // adAlways: the normal "Collect" also opens the direct link (used after Golden Coin Run)
   function rewardModal(title, amount, img, text, adAlways) {
-    modal({ title: title, img: img, text: text, big: "+" + fmt(amount), btns: [
+    modal({ title: title, img: img, text: text, big: "+" + fmt(amount), rewardedAdSlot: true, btns: [
       { t: "2x COLLECT " + fmt(amount * 2), c: "ad", f: function () { withAd(function () { addCash(amount * 2); chime(); toast("+" + fmt(amount * 2)); }); } },
       { t: "Collect", c: "grey", f: function () { if (adAlways && C.DIRECT_LINK && C.DIRECT_LINK_AFTER_RAIN) openDL(); addCash(amount); beep(700, .1); } }
     ] });
@@ -823,26 +842,7 @@ var CONFIG = {
   function eventTick() {
     if (open || raining || pauseOpen || vsActive() || NOW() < nextEvent || S.lv.reduce(function (a, b) { return a + b; }, 0) < 3) return;
     nextEvent = NOW() + 120000 + Math.random() * 120000;
-    if (Math.random() < 0.55) raid(); else uncle();
-  }
-  function raid() {
-    var need = 15, got = 0, t0 = 0, timer = null;
-    modal({ title: "INCOME TAX RAID!", img: C.TAX_IMG, text: "Hide the cash! Tap <b>HIDE</b> " + need + " times in 5 seconds!",
-      html: '<button class="mbtn" id="raidBtn">HIDE! 0/' + need + '</button><div id="raidBar"><i></i></div>',
-      onShow: function (box) {
-        var btn = box.querySelector("#raidBtn"), bar = box.querySelector("#raidBar i");
-        btn.onpointerdown = function () {
-          if (!t0) { t0 = NOW(); timer = setInterval(function () { var p = (NOW() - t0) / 5000; bar.style.width = Math.min(100, p * 100) + "%"; if (p >= 1) end(false); }, 50); }
-          got++; btn.textContent = "HIDE! " + got + "/" + need; beep(300 + got * 40, .05);
-          if (got >= need) end(true);
-        };
-        var fin = false; setTimeout(function () { if (!t0) end(false); }, 8000);
-        function end(ok) {
-          if (fin) return; fin = true; clearInterval(timer); timer = null; btn.onpointerdown = null; closeModal();
-          if (ok) { trackDaily("hideWins", 1); rewardModal("CASH SAVED!", Math.max(100, baseIps() * 60), C.LOOKS[S.look].img, "The officers found nothing. Bonus for you:"); }
-          else modal({ title: "TOO SLOW!", text: "Lucky! The officers left without taking anything. Be faster next time 😅", btns: [{ t: "OK" }] });
-        }
-      } });
+    uncle();
   }
   function uncle() {
     var give = Math.floor(S.cash * 0.05);
@@ -963,11 +963,11 @@ var CONFIG = {
     else fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) })
       .then(function (r) { return r.json(); }).then(done).catch(function () { cb(false); });
   }
-  function q(path) { return fetch(DB + path).then(function (r) { return r.json(); }); }
+  function q(path) { return fetch(DB + path).then(function (r) { return r.json(); }).then(function (d) { if (d && d.error) throw new Error(d.error); return d; }); }
   function submit(force) {
     if (!LB || !S.name) return; var sc = Math.floor(S.earned); if (!force && sc === S.sent) return;
     auth(function (ok) { if (!ok) return;
-      fetch(DB + "/lb/" + S.uid + ".json?auth=" + S.tok, { method: "PUT", body: JSON.stringify({ n: S.name, c: S.cc, s: sc, l: S.look, t: { ".sv": "timestamp" } }) })
+      fetch(DB + "/lb/" + S.uid + ".json?auth=" + S.tok, { method: "PUT", body: JSON.stringify({ n: S.name, c: S.cc, st: S.state || "", s: sc, l: S.look, t: { ".sv": "timestamp" } }) })
         .then(function (r) { if (r.ok) { S.sent = sc; save(); refreshRank(); } });
     });
   }
@@ -978,31 +978,116 @@ var CONFIG = {
     }).catch(function () {});
   }
   function lookImg(l) { var L = C.LOOKS[Math.max(0, Math.min(C.LOOKS.length - 1, l | 0))]; return L.img; }
-  function openLB() {
-    if (!LB) { toast("🏆 Leaderboard is not connected yet"); return; }
-    if (!S.name) { askName(openLB); return; }
-    $("lbPanel").classList.add("show"); $("lbList").innerHTML = '<div class="lbLoad">Loading world ranking...</div>'; $("lbPodium").innerHTML = "";
-    var my = Math.floor(S.earned);
-    $("lbMe").innerHTML = meCard("#…", "", "");
-    var put = new Promise(function (res) { submitNow(res); });
-    put.then(function () { return Promise.all([q('/lb.json?orderBy=%22s%22&limitToLast=50'), q('/lb.json?shallow=true'), q('/lb.json?orderBy=%22s%22&startAt=' + (my + 1) + '&limitToFirst=999')]); }).then(function (res) {
-      var rows = Object.keys(res[0] || {}).map(function (k) { var v = res[0][k]; v.k = k; return v; }).sort(function (a, b) { return b.s - a.s; });
-      var above = Object.keys(res[2] || {}).map(function (k) { return res[2][k]; }).sort(function (a, b) { return a.s - b.s; });
-      total = res[1] ? Object.keys(res[1]).length : rows.length; myRank = above.length + 1; $("rankTxt").textContent = above.length >= 999 ? "#1000+" : "#" + myRank;
-      var tip = myRank === 1 ? "👑 You are " + esc(C.TOP_TITLE) + "! Stay on top!" : "Earn <b>" + fmt(above[0].s - my + 1) + "</b> more to beat " + esc(above[0].n) + " (#" + (myRank - 1) + ")";
-      $("lbMe").innerHTML = meCard(above.length >= 999 ? "#1000+" : "#" + myRank, "of " + total + " players worldwide", tip);
-      $("lbPodium").innerHTML = podiumHTML(rows.slice(0, 3));
-      $("lbList").innerHTML = rows.slice(3).map(function (v, i) {
-        return '<div class="lbRow' + (v.k === S.uid ? " me" : "") + '"><span class="pos">' + (i + 4) + '</span><img class="rowHero" alt="" src="' + lookImg(v.l) + '">' + flag(v.c) + '<span class="nm">' + esc(v.n) + '</span><span class="sc">' + fmt(v.s) + '</span></div>';
-      }).join("") || (rows.length ? '<div class="lbLoad">Only ' + rows.length + ' player' + (rows.length > 1 ? "s" : "") + ' so far. Share the game and fight for #1!</div>' : '<div class="lbLoad">No players yet. Be the first!</div>');
-      $("lbFoot").textContent = "Ranked by total money earned · live worldwide";
-    }).catch(function () { $("lbList").innerHTML = '<div class="lbLoad">Could not load. Check your internet.</div>'; });
+  var rankLimit = 50, rankRows = [], rankTotal = 0, rankMyRank = 0, rankLoading = false, rankHasMore = false, rankAboveName = "", rankAboveScore = 0;
+  function rowsFromData(d) {
+    return Object.keys(d || {}).map(function (k) {
+      var v = d[k] || {}; v.k = k; v.n = String(v.n || "Sheru Fan").slice(0, 30); v.st = String(v.st || "").slice(0, 40);
+      v.c = String(v.c || ""); v.s = Math.max(0, Math.floor(+v.s || 0)); v.l = Math.max(0, Math.floor(+v.l || 0)); return v;
+    }).sort(function (a, b) { return b.s - a.s || String(a.n).localeCompare(String(b.n)); });
   }
+  function rankPathHTML(rowsData) {
+    return '<div class="rankPath">' + rowsData.slice(3).map(function (v, i) {
+      var r = i + 4, me = v.k === S.uid;
+      return '<div class="pathRow ' + (r % 2 === 0 ? "left" : "right") + (me ? " me" : "") + '" id="' + (me ? "myRankNode" : "rankNode" + r) + '"><div class="pathNode">' + r + '</div><div class="pathLabel">' + flag(v.c) + esc(v.n) + (v.st ? ' <small>(' + esc(v.st) + ')</small>' : '') + '<small>' + fmt(v.s) + (me ? ' · Tum' : '') + '</small></div></div>';
+    }).join("") + '</div>';
+  }
+  function renderFirebaseRanking() {
+    var filter = (typeof rankFilter !== "undefined" ? rankFilter : "all");
+    [].forEach.call(document.querySelectorAll("[data-rank-filter]"), function (b) { b.classList.toggle("on", b.dataset.rankFilter === filter); });
+    $("lbTitle").textContent = "SHERU RANKING";
+    $("lbSub").textContent = filter === "state" ? ("📍 " + (S.state || "State") + " ranking · " + rankTotal + " players") : ("👑 Rank 1 sabse upar · All India · " + rankTotal + " players");
+    $("lbPodium").innerHTML = podiumHTML(rankRows.slice(0, 3));
+    var my = Math.floor(S.earned);
+    var tip = rankMyRank === 1 ? "👑 Tum " + esc(C.TOP_TITLE) + " ho! Top par bane raho!" :
+      (rankAboveName ? "Earn <b>" + fmt(Math.max(1, rankAboveScore - my + 1)) + "</b> more to beat " + esc(rankAboveName) + " (#" + (rankMyRank - 1) + ")" : "Ranking live hai — aur kamao, upar badho!");
+    $("lbMe").innerHTML = meCard(rankMyRank ? "#" + rankMyRank : "#?", "of " + rankTotal + " players" + (filter === "state" && S.state ? " · " + esc(S.state) : " worldwide"), tip);
+    if (!rankRows.length) {
+      $("lbList").innerHTML = '<div class="lbLoad">Abhi is ranking me koi player nahi hai. Pehle player bano!</div>';
+    } else {
+      $("lbList").innerHTML = rankPathHTML(rankRows) + (rankHasMore ? '<button id="rankLoadMore">⬇ Aur players dekho (' + rankRows.length + ' / ' + Math.min(rankTotal, 500) + ')</button>' : (rankTotal > 500 ? '<div class="lbLoad">Top 500 players dikh rahe hain</div>' : ""));
+      var more = $("rankLoadMore");
+      if (more) more.onclick = function () { loadMoreRanking(); };
+    }
+    $("lbFoot").textContent = "Ranked by total ₹ earned · live Firebase ranking";
+    if (filter === "all" && rankMyRank) $("rankTxt").textContent = "#" + rankMyRank;
+  }
+  function loadMoreRanking() {
+    if (!LB || rankLoading || !rankHasMore) return;
+    rankLimit = rankLimit < 100 ? 100 : rankLimit < 200 ? 200 : 500;
+    loadRanking(false);
+  }
+  function loadRanking(resetLimit) {
+    if (!LB) { renderLocalRanking(); return; }
+    if (resetLimit) rankLimit = 50;
+    $("lbPanel").classList.add("show");
+    var filter = (typeof rankFilter !== "undefined" ? rankFilter : "all");
+    [].forEach.call(document.querySelectorAll("[data-rank-filter]"), function (b) { b.classList.toggle("on", b.dataset.rankFilter === filter); });
+    if (!S.name) {
+      $("lbPodium").innerHTML = podiumHTML([]);
+      $("lbMe").innerHTML = meCard("#?", "Naam save karo, ranking me aa jao", "Dashboard ya naam popup se naam/state save karo.");
+      $("lbList").innerHTML = '<div class="lbLoad">Ranking me aane ke liye pehle apna naam save karo.<br><button class="smallBtn greenBtn" id="rankAskName" style="margin-top:9px">Naam save karo</button></div>';
+      $("lbFoot").textContent = "Naam ke bina game chalega, ranking ke liye naam chahiye";
+      if ($("rankAskName")) $("rankAskName").onclick = function () { askName(function () { loadRanking(true); }); };
+      return;
+    }
+    if (filter === "state" && !S.state) {
+      rankRows = []; rankTotal = 0; rankMyRank = 0; rankHasMore = false;
+      $("lbSub").textContent = "📍 Dashboard se state choose karo";
+      $("lbPodium").innerHTML = podiumHTML([]);
+      $("lbMe").innerHTML = meCard("#?", "State choose karne par state ranking dikhegi", "Dashboard me apna state select karo.");
+      $("lbList").innerHTML = '<div class="lbLoad">Pehle Dashboard me state choose karo, fir Mera State ranking live dikhegi.</div>';
+      $("lbFoot").textContent = "All India ranking dekhne ke liye upar wala button dabao";
+      return;
+    }
+    if (rankLoading) return;
+    rankLoading = true;
+    if (resetLimit || !rankRows.length) { $("lbList").innerHTML = '<div class="lbLoad">Loading live ranking...</div>'; $("lbPodium").innerHTML = ""; $("lbMe").innerHTML = meCard("#…", "", ""); }
+    var my = Math.floor(S.earned);
+    var put = new Promise(function (res) { submitNow(res); });
+    var work;
+    if (filter === "state") {
+      work = put.then(function () { return q('/lb.json?orderBy=%22st%22&equalTo=' + encodeURIComponent(JSON.stringify(S.state))); }).then(function (d) {
+        var all = rowsFromData(d);
+        rankTotal = all.length;
+        var idx = -1;
+        for (var i = 0; i < all.length; i++) if (all[i].k === S.uid) { idx = i; break; }
+        rankMyRank = idx >= 0 ? idx + 1 : all.filter(function (v) { return v.s > my; }).length + 1;
+        var above = rankMyRank > 1 ? all[rankMyRank - 2] : null;
+        rankAboveName = above ? above.n : ""; rankAboveScore = above ? above.s : 0;
+        rankRows = all.slice(0, rankLimit);
+        rankHasMore = rankTotal > rankRows.length && rankLimit < 500;
+      });
+    } else {
+      work = put.then(function () {
+        return Promise.all([
+          q('/lb.json?orderBy=%22s%22&limitToLast=' + rankLimit),
+          q('/lb.json?shallow=true'),
+          q('/lb.json?orderBy=%22s%22&startAt=' + (my + 1) + '&limitToFirst=10000')
+        ]);
+      }).then(function (res) {
+        rankRows = rowsFromData(res[0]);
+        rankTotal = res[1] && typeof res[1] === "object" ? Object.keys(res[1]).length : rankRows.length;
+        var above = rowsFromData(res[2]).sort(function (a, b) { return a.s - b.s; });
+        rankMyRank = above.length + 1;
+        rankAboveName = above[0] ? above[0].n : ""; rankAboveScore = above[0] ? above[0].s : 0;
+        rankHasMore = rankTotal > rankRows.length && rankLimit < 500;
+      });
+    }
+    work.then(function () {
+      rankLoading = false; myRank = rankMyRank; total = rankTotal;
+      renderFirebaseRanking();
+    }).catch(function () {
+      rankLoading = false;
+      $("lbList").innerHTML = '<div class="lbLoad">Ranking load nahi hui. Internet check karo.<br><button class="smallBtn greenBtn" id="rankRetry" style="margin-top:9px">Phir try karo</button></div>';
+      if ($("rankRetry")) $("rankRetry").onclick = function () { loadRanking(false); };
+    });
+  }
+  function openLB() { loadRanking(true); }
   function meCard(r, sub, tip) { return '<div class="meRank">' + r + '</div><div class="meInfo"><div class="meName">' + flag(S.cc) + esc(S.name || "Sheru Fan") + (S.state ? ' <small>(' + esc(S.state) + ')</small>' : '') + '</div><div class="meScore">' + fmt(S.earned) + '</div><div class="meSub">' + sub + '</div></div>' + (tip ? '<div class="meTip">' + tip + '</div>' : ""); }
   function submitNow(done) {
     var sc = Math.floor(S.earned);
     auth(function (ok) { if (!ok) return done();
-      fetch(DB + "/lb/" + S.uid + ".json?auth=" + S.tok, { method: "PUT", body: JSON.stringify({ n: S.name, c: S.cc, s: sc, l: S.look, t: { ".sv": "timestamp" } }) })
+      fetch(DB + "/lb/" + S.uid + ".json?auth=" + S.tok, { method: "PUT", body: JSON.stringify({ n: S.name, c: S.cc, st: S.state || "", s: sc, l: S.look, t: { ".sv": "timestamp" } }) })
         .then(function () { S.sent = sc; save(); done(); }).catch(done);
     });
   }
@@ -1066,7 +1151,7 @@ var CONFIG = {
     if (!S.daily || S.daily.date !== todayKey()) S.daily = { date: todayKey(), taps: 0, buys: 0, coinRuns: 0, hideWins: 0, memoryWins: 0, vsWins: 0, claimed: {} };
     if (!S.daily.claimed || typeof S.daily.claimed !== "object") S.daily.claimed = {};
     ["taps", "buys", "coinRuns", "hideWins", "memoryWins", "vsWins"].forEach(function (k) { S.daily[k] = Math.max(0, +S.daily[k] || 0); });
-    if (!S.mini || typeof S.mini !== "object") S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+    if (!S.mini || typeof S.mini !== "object") S.mini = { memoryAt: 0, memoryWins: 0, coinRuns: 0 }; S.bestCombo = 0;
     if (!S.vs || typeof S.vs !== "object") S.vs = { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 };
     if (!Array.isArray(S.managers)) S.managers = B.map(function () { return 0; });
     while (S.managers.length < B.length) S.managers.push(0);
@@ -1074,7 +1159,6 @@ var CONFIG = {
   function trackDaily(k, n) {
     ensureDaily(); S.daily[k] = (S.daily[k] || 0) + (n || 1);
     if (k === "coinRuns") S.mini.coinRuns = (S.mini.coinRuns || 0) + 1;
-    if (k === "hideWins") S.mini.hideWins = (S.mini.hideWins || 0) + 1;
     if (k === "memoryWins") S.mini.memoryWins = (S.mini.memoryWins || 0) + 1;
     if (k !== "taps" || S.daily.taps % 10 === 0) save(); if (currentScreen === "mission") renderMissions();
   }
@@ -1091,6 +1175,7 @@ var CONFIG = {
     if (name === "mission") { $("missionScreen").classList.add("show"); renderMissions(); }
     if (name === "dashboard") { $("dashboardScreen").classList.add("show"); renderDashboard(); }
     if (name === "ranking") openRanking();
+    if (name === "home" && cheerOnHome) { cheerOnHome = false; setTimeout(sheruCheer, 250); }
   }
   [].forEach.call(document.querySelectorAll(".navBtn"), function (b) { b.onclick = function () { beep(620, .05, "square", .025); showScreen(b.dataset.screen); }; });
   if ($("gamesBtn")) $("gamesBtn").onclick = function () { showScreen("mission"); };
@@ -1154,7 +1239,6 @@ var CONFIG = {
       { id: "taps", icon: "👆", name: "100 baar Sheru ko tap karo", desc: "Tap karke paisa banao", progress: S.daily.taps || 0, target: 100, reward: Math.max(250, base * 120) },
       { id: "buys", icon: "🏢", name: "5 business level khareedo", desc: "Koi bhi business upgrade karo", progress: S.daily.buys || 0, target: 5, reward: Math.max(300, base * 150) },
       { id: "coinRuns", icon: "🪙", name: "Golden Coin Run khelo", desc: "Gold coin aur ₹ pakdo", progress: S.daily.coinRuns || 0, target: 1, reward: Math.max(200, base * 90) },
-      { id: "hideWins", icon: "🙈", name: "Hide the Cash jeeto", desc: "Tax raid se cash bachao", progress: S.daily.hideWins || 0, target: 1, reward: Math.max(250, base * 120) },
       { id: "memoryWins", icon: "🧠", name: "Memory Match complete karo", desc: "6 pair milao", progress: S.daily.memoryWins || 0, target: 1, reward: Math.max(300, base * 150) },
       { id: "vsWins", icon: "⚔️", name: "1 VS match jeeto", desc: "Chai Order VS me opponent ko harao", progress: S.daily.vsWins || 0, target: 1, reward: Math.max(350, base * 180) }
     ];
@@ -1162,11 +1246,9 @@ var CONFIG = {
   function updateMiniStatus() {
     ensureDaily(); var t = NOW();
     if ($("coinRunStatus")) $("coinRunStatus").textContent = timeLeftText(S.rainAt - t);
-    if ($("hideCashStatus")) $("hideCashStatus").textContent = timeLeftText((S.mini.hideAt || 0) - t);
     if ($("memoryStatus")) $("memoryStatus").textContent = timeLeftText((S.mini.memoryAt || 0) - t);
-    if ($("vsStatus")) $("vsStatus").textContent = (S.vs.vsAt || 0) > t ? timeLeftText(S.vs.vsAt - t) : "Ready! 70 sec battle" + (S.vs.best ? " · Best " + S.vs.best : "");
+    if ($("vsStatus")) $("vsStatus").textContent = (S.vs.vsAt || 0) > t ? timeLeftText(S.vs.vsAt - t) : "Ready! 45 sec battle" + (S.vs.best ? " · Best " + S.vs.best : "");
     if ($("playCoinRun")) $("playCoinRun").disabled = S.rainAt > t;
-    if ($("playHideCash")) $("playHideCash").disabled = (S.mini.hideAt || 0) > t;
     if ($("playMemory")) $("playMemory").disabled = (S.mini.memoryAt || 0) > t;
     if ($("playVs")) $("playVs").disabled = (S.vs.vsAt || 0) > t;
   }
@@ -1189,11 +1271,6 @@ var CONFIG = {
     if (open || raining) return;
     if (S.rainAt > NOW()) { toast("🪙 Golden Coin Run " + timeLeftText(S.rainAt - NOW())); return; }
     showScreen("home"); startRain();
-  };
-  $("playHideCash").onclick = function () {
-    ensureDaily(); if (open || raining) return;
-    if ((S.mini.hideAt || 0) > NOW()) { toast("🙈 Hide the Cash " + timeLeftText(S.mini.hideAt - NOW())); return; }
-    S.mini.hideAt = NOW() + 120000; save(); showScreen("home"); raid();
   };
   $("playMemory").onclick = openMemory;
   $("playVs").onclick = openVs;
@@ -1224,13 +1301,14 @@ var CONFIG = {
       '<div class="statBox"><small>VS Best Score</small><b class="gold">' + (S.vs.best || 0) + '</b></div>' +
       '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
       '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
-      '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>';
+      '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>' +
+      '<!-- Future native ad code goes inside this reserved slot --><div class="adSlotReserved" id="adSlotDashboardNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>';
     $("saveDashName").onclick = function () {
       var v = $("dashName").value.replace(/[<>&"'\/\\]/g, "").trim().slice(0, 14);
       if (!v) { toast("Pehle naam likho"); return; }
       S.name = v; S.state = $("dashState") ? $("dashState").value : S.state; S.cc = S.cc || guessCC(); save(); submit(true); chime(); toast("👋 Profile save ho gaya, " + v + (S.state ? " (" + S.state + ")" : "") + "!"); renderDashboard();
     };
-    if ($("dashState")) $("dashState").onchange = function () { S.state = this.value; save(); toast(S.state ? "📍 State save: " + S.state : "📍 State hata diya"); renderDashboard(); };
+    if ($("dashState")) $("dashState").onchange = function () { S.state = this.value; save(); submit(true); toast(S.state ? "📍 State save: " + S.state : "📍 State hata diya"); renderDashboard(); };
   }
 
   /* Ranking: #1 big on top, #2/#3 below, then rest */
@@ -1238,7 +1316,7 @@ var CONFIG = {
     return [0, 1, 2].map(function (i) {
       var v = rowsData[i];
       if (!v) return '<div class="pod p' + (i + 1) + ' empty"><div class="podEmpty">?</div><div class="podName">Waiting</div><div class="podScore">Real player aayega</div><div class="podBlock"><span>' + (i + 1) + '</span></div></div>';
-      return '<div class="pod p' + (i + 1) + (v.k === S.uid || v.k === "me" ? " me" : "") + '"' + (v.k === "me" ? ' id="myRankNode"' : '') + '>' + (i === 0 ? '<div class="crown">👑</div>' : "") + '<img class="podHero" alt="" src="' + lookImg(v.l) + '"><div class="podName">' + flag(v.c) + esc(v.n) + (v.st ? ' <small>(' + esc(v.st) + ')</small>' : '') + '</div><div class="podScore">' + fmt(v.s) + '</div><div class="podBlock"><span>' + (i + 1) + '</span>' + (i === 0 ? '<small>' + esc(C.TOP_TITLE) + '</small>' : "") + '</div></div>';
+      return '<div class="pod p' + (i + 1) + (v.k === S.uid || v.k === "me" ? " me" : "") + '"' + (v.k === "me" || v.k === S.uid ? ' id="myRankNode"' : '') + '>' + (i === 0 ? '<div class="crown">👑</div>' : "") + '<img class="podHero" alt="" src="' + lookImg(v.l) + '"><div class="podName">' + flag(v.c) + esc(v.n) + (v.st ? ' <small>(' + esc(v.st) + ')</small>' : '') + '</div><div class="podScore">' + fmt(v.s) + '</div><div class="podBlock"><span>' + (i + 1) + '</span>' + (i === 0 ? '<small>' + esc(C.TOP_TITLE) + '</small>' : "") + '</div></div>';
     }).join("");
   }
   var rankFilter = "all";
@@ -1260,21 +1338,34 @@ var CONFIG = {
     $("rankTxt").textContent = "#1";
   }
   [].forEach.call(document.querySelectorAll("[data-rank-filter]"), function (b) {
-    b.onclick = function () { rankFilter = b.dataset.rankFilter; beep(620, .05, "square", .025); if (!LB) renderLocalRanking(); else toast("Firebase ranking baad me aayegi"); };
+    b.onclick = function () { rankFilter = b.dataset.rankFilter; beep(620, .05, "square", .025); if (!LB) renderLocalRanking(); else loadRanking(true); };
   });
-  $("myPosBtn").onclick = function () {
+  function scrollToMyRank() {
     var el = $("myRankNode") || $("lbMe");
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     if (el) { el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
-    toast("🎯 Tum Rank #1 par ho" + (S.state ? " (" + S.state + ")" : ""));
+    var r = LB ? rankMyRank : 1;
+    toast("🎯 Tum Rank #" + (r || "?") + " par ho" + (rankFilter === "state" && S.state ? " (" + S.state + ")" : ""));
+  }
+  $("myPosBtn").onclick = function () {
+    if (LB && rankMyRank > rankRows.length && rankHasMore) {
+      rankLimit = rankMyRank <= 100 ? 100 : rankMyRank <= 200 ? 200 : 500;
+      loadRanking(false);
+      setTimeout(scrollToMyRank, 900);
+      return;
+    }
+    scrollToMyRank();
   };
+  $("lbPanel").addEventListener("scroll", function () {
+    var el = $("lbPanel");
+    if (LB && rankHasMore && !rankLoading && el.scrollTop + el.clientHeight > el.scrollHeight - 240) loadMoreRanking();
+  });
   function openRanking() {
     ["businessScreen", "missionScreen", "dashboardScreen"].forEach(function (id) { $(id).classList.remove("show"); });
     currentScreen = "ranking";
     [].forEach.call(document.querySelectorAll(".navBtn"), function (b) { b.classList.toggle("active", b.dataset.screen === "ranking"); });
     if (!LB) { renderLocalRanking(); return; }
-    if (!S.name) { askName(openLB); return; }
-    openLB();
+    loadRanking(true);
   }
   $("lbBtn").onclick = openRanking; $("rankChip").onclick = openRanking;
   $("lbClose").onclick = function () { showScreen("home"); };
@@ -1331,7 +1422,7 @@ var CONFIG = {
     if (!memoryState || memoryState.done) return;
     memoryState.done = true; clearInterval(memoryTimer);
     var st = memoryState;
-    ensureDaily(); S.mini.memoryAt = NOW() + (won ? 180000 : 30000); save();
+    ensureDaily(); S.mini.memoryAt = NOW() + (won ? 190000 : 40000); save();
     setTimeout(function () {
       closeMemory(); showScreen("mission");
       if (won) {
@@ -1349,25 +1440,50 @@ var CONFIG = {
 
   /* ===== Update: states, home combo/dialogue, pause/fullscreen, Chai Order VS ===== */
   var STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
-  var TAP_LINES = ["Arre wah! Paisa baras raha hai! 💸", "Chai se airport tak ka safar chal raha hai!", "Tap karte raho, business badhta rahega!", "Sheru bhai full form me hai! 🔥", "Ek aur tap, ek aur note!"];
-  var COMBO_LINES = ["Full speed! Rukna mat!", "Haath me bijli hai kya? ⚡", "Combo todna mat bro!", "Sheru ka jalwa hai!"];
-  var CRIT_LINES = ["CRITICAL! Ye hui na baat! 💥", "Ek tap, dhamaka! 💥", "Tax Uncle bhi hairaan hai! 😄"];
+  var TAP_LINES = ["Arre wah! Paisa baras raha hai! 💸", "Chai se airport tak ka safar chal raha hai!", "Tap karte raho, business badhta rahega!", "Sheru bhai full form me hai! 🔥", "Ek aur tap, ek aur note!", "Aur tez, aur tez!", "Paisa hi paisa hoga!"];
+  var COMBO_LINES = ["Full speed! Rukna mat!", "Haath me bijli hai kya? ⚡", "Combo todna mat bro!", "Sheru ka jalwa hai!", "New record bana de! 🔥"];
+  var CRIT_LINES = ["CRITICAL! Ye hui na baat! 💥", "Ek tap, dhamaka! 💥", "Tax Uncle bhi hairaan hai! 😄", "Tune to record tod diya! 🏆"];
+  var IDLE_LINES = ["Kyu, thak gaya kya? 😄", "Mujhe tap kar na!", "Aree, business to bada kar!", "So gaya kya bhai?", "Ek tap aur, paisa badhega!", "Sheru wait kar raha hai... tap karo!"];
   function pickLine(a) { return a[Math.floor(Math.random() * a.length)]; }
-  var lastDialogueAt = 0, bubbleTimer = null;
+  var lastDialogueAt = 0, bubbleTimer = null, lastTapAt = NOW(), cheerTimer = null, cheerOnHome = false;
+  function sheruCheer() {
+    var w = $("heroWrap"); if (!w) return;
+    if (currentScreen !== "home" || pauseOpen) { cheerOnHome = true; return; }
+    w.classList.remove("cheer"); void w.offsetWidth; w.classList.add("cheer");
+    clearTimeout(cheerTimer); cheerTimer = setTimeout(function () { w.classList.remove("cheer"); }, 1500);
+  }
   function sheruSay(text, force) {
-    var b = $("sheruBubble"); if (!b) return;
+    var b = $("sheruBubble"); if (!b || pauseOpen) return;
     if (!force && NOW() - lastDialogueAt < 6000) return;
+    if (force && NOW() - lastDialogueAt < 1200) return;
     lastDialogueAt = NOW(); b.textContent = text; b.classList.add("show");
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(function () { b.classList.remove("show"); }, 2600);
+  }
+  function affordableBusinessLine() {
+    for (var i = 0; i < B.length; i++) {
+      if (S.cash >= costOf(i, 1)) return "Aree, business to bada kar! " + B[i].name + " ready hai! 🏢";
+    }
+    return "";
+  }
+  function checkIdleDialogue() {
+    if (!playing || currentScreen !== "home" || open || pauseOpen || raining || vsActive()) return false;
+    if (NOW() - lastTapAt < 9000 || NOW() - lastDialogueAt < 10000) return false;
+    var bizLine = affordableBusinessLine();
+    sheruSay(bizLine && Math.random() < 0.55 ? bizLine : pickLine(IDLE_LINES), true);
+    lastTapAt = NOW() - 2000; /* next idle line after roughly another 9-11 sec */
+    return true;
   }
   var comboCount = 0, comboLastAt = 0;
   function comboMultFor(n) { return n >= 35 ? 3 : n >= 20 ? 2 : n >= 10 ? 1.5 : 1; }
   function registerTapCombo() {
-    var t = NOW();
+    var t = NOW(), prevBest = S.bestCombo || 0;
     comboCount = (t - comboLastAt <= 1100) ? comboCount + 1 : 1;
     comboLastAt = t;
+    if (comboCount > prevBest) S.bestCombo = comboCount;
     updateComboMeter();
-    return { count: comboCount, mult: comboMultFor(comboCount), milestone: [10, 20, 35, 50, 75, 100].indexOf(comboCount) >= 0 };
+    return { count: comboCount, mult: comboMultFor(comboCount), milestone: [10, 20, 35, 50, 75, 100].indexOf(comboCount) >= 0,
+      recordBroken: prevBest >= 10 && comboCount === prevBest + 1,
+      recordNear: prevBest >= 10 && comboCount === prevBest - 5 };
   }
   function updateComboMeter() {
     var m = $("comboMeter"); if (!m) return;
@@ -1379,9 +1495,7 @@ var CONFIG = {
     } else { m.classList.remove("show"); if (left <= 0) comboCount = 0; }
   }
   setInterval(updateComboMeter, 120);
-  setInterval(function () {
-    if (playing && currentScreen === "home" && !open && !pauseOpen && !vsActive() && Math.random() < .7) sheruSay(pickLine(TAP_LINES));
-  }, 20000);
+  setInterval(checkIdleDialogue, 2000);
 
   /* ----- pause / fullscreen / back / restart ----- */
   var pauseOpen = false, wasFullscreen = false, backArmed = false, restartArmed = false;
@@ -1464,18 +1578,19 @@ var CONFIG = {
 
   /* ----- Chai Order VS ----- */
   var VS_OPPONENTS = [
-    { id: "chotu", name: "Chotu Billa", emoji: "🐱", chance: 35, diff: "Easy", target: [2200, 3200], reward: 120 },
-    { id: "munshi", name: "Munshi Ji", emoji: "🧑‍💼", chance: 30, diff: "Medium", target: [3400, 4600], reward: 180 },
-    { id: "bhagad", name: "Bhagad Billa", emoji: "🐈‍⬛", chance: 20, diff: "Hard", target: [4800, 6200], reward: 260 },
-    { id: "seth", name: "Seth Sona", emoji: "🤑", chance: 10, diff: "Very Hard", target: [6400, 8000], reward: 380 },
-    { id: "tax", name: "Tax Uncle", emoji: "🕵️", chance: 5, diff: "MAX BOSS", target: [10500, 12000], reward: 800 }
+    { id: "chotu", name: "Chotu Billa", emoji: "🐱", chance: 35, diff: "Easy", target: [2200, 3000], reward: 120 },
+    { id: "munshi", name: "Munshi Ji", emoji: "🧑‍💼", chance: 30, diff: "Medium", target: [3300, 4300], reward: 180 },
+    { id: "bhagad", name: "Bhagad Billa", emoji: "🐈‍⬛", chance: 20, diff: "Hard", target: [4600, 5800], reward: 260 },
+    { id: "seth", name: "Seth Sona", emoji: "🤑", chance: 10, diff: "Very Hard", target: [6000, 7300], reward: 380 },
+    { id: "tax", name: "Tax Uncle", emoji: "🕵️", chance: 5, diff: "MAX BOSS", target: [9600, 11000], reward: 800 }
   ];
   var VS_ITEMS = [
     { id: "chai", name: "Chai", emoji: "☕" }, { id: "biscuit", name: "Biscuit", emoji: "🍪" },
     { id: "samosa", name: "Samosa", emoji: "🥟" }, { id: "maggi", name: "Maggi", emoji: "🍜" },
     { id: "cold", name: "Cold Drink", emoji: "🥤" }, { id: "cake", name: "Cake", emoji: "🍰" }
   ];
-  var vsState = null, vsTickTimer = null, vsTimeouts = [], vsResultTimer = null;
+  var VS_DURATION = 45, VS_FRENZY_AT = 37, VS_COOLDOWN_MS = 130000;
+  var vsState = null, vsTickTimer = null, vsTimeouts = [], vsResultTimer = null, lastVsItemOrder = "";
   function vsActive() { return !!vsState && !vsState.finished && $("vsGame").classList.contains("show"); }
   function vsTimeout(fn, ms) {
     var entry = { fn: fn, remaining: ms, deadline: NOW() + ms, id: null };
@@ -1521,7 +1636,10 @@ var CONFIG = {
        The other two cards reveal distinct non-selected opponents. */
     var cards = [null, null, null];
     var opp = null;
-    vsState = { phase: "cards", opponent: opp, cards: cards, selectedIdx: -1, paused: false, pausedAt: 0, pauseTotal: 0,
+    var itemOrder = shuffle(VS_ITEMS.slice());
+    for (var tries = 0; tries < 12 && itemOrder.map(function (x) { return x.id; }).join(",") === lastVsItemOrder; tries++) itemOrder = shuffle(VS_ITEMS.slice());
+    lastVsItemOrder = itemOrder.map(function (x) { return x.id; }).join(",");
+    vsState = { phase: "cards", opponent: opp, cards: cards, itemOrder: itemOrder, selectedIdx: -1, paused: false, pausedAt: 0, pauseTotal: 0,
       playerScore: 0, botScore: 0, botTarget: 0, nextBotAt: 0, order: [], orderIdx: 0, orderNo: 0, ordersDone: 0,
       mistakes: 0, streak: 0, bestCombo: 0, vip: false, patience: 8, deadline: 0, lastLead: 0, lastLeadAt: 0,
       cardEndsAt: NOW() + 7000, finished: false, dialogue: "" };
@@ -1561,7 +1679,7 @@ var CONFIG = {
   function countdownVs(n) {
     var st = vsState; if (!st) return;
     st.phase = "countdown";
-    $("vsSub").textContent = "70 second · " + st.opponent.name + " ke against full zor lagao!";
+    $("vsSub").textContent = "45 second · " + st.opponent.name + " ke against full zor lagao!";
     $("vsContent").innerHTML = '<div class="vsCount">' + (n > 0 ? n : "GO!") + '</div>';
     beep(n > 0 ? 620 : 1180, .14, "triangle", .07);
     vsTimeout(function () { if (n > 0) countdownVs(n - 1); else startVsMatch(); }, n > 0 ? 600 : 450);
@@ -1572,9 +1690,9 @@ var CONFIG = {
     return Math.max(0, (end - st.startAt - st.pauseTotal) / 1000);
   }
   function vsPhaseInfo(el) {
-    if (el < 20) return { min: 2, max: 3, patience: 8, frenzy: false };
-    if (el < 50) return { min: 3, max: 3, patience: 6, frenzy: false };
-    if (el < 60) return { min: 3, max: 4, patience: 5, frenzy: false };
+    if (el < 12) return { min: 2, max: 3, patience: 7, frenzy: false };
+    if (el < 30) return { min: 3, max: 3, patience: 6, frenzy: false };
+    if (el < VS_FRENZY_AT) return { min: 3, max: 4, patience: 5, frenzy: false };
     return { min: 3, max: 4, patience: 5, frenzy: true };
   }
   function startVsMatch() {
@@ -1596,19 +1714,19 @@ var CONFIG = {
     st.vip = st.ordersDone >= 2 && Math.random() < 0.15;
     st.customer = pickLine(["🧑", "👩", "👴", "🧕", "👳", "👧"]);
   }
-  function vsPointMult(el) { return (vsState.vip ? 2 : 1) * (el >= 60 ? 2 : 1); }
+  function vsPointMult(el) { return (vsState.vip ? 2 : 1) * (el >= VS_FRENZY_AT ? 2 : 1); }
   function renderVsMatch() {
     var st = vsState; if (!st) return;
     $("vsSub").textContent = "Order sahi sequence me tap karo!";
     $("vsContent").innerHTML =
       '<div class="vsScore"><div class="vsSide" id="vsMeSide"><div class="who">🦁 ' + esc(S.name || "TUM") + '</div><div class="pts" id="vsMyScore">0</div></div>' +
-      '<div class="vsMid"><span>VS</span><span class="timer" id="vsTimer">70</span></div>' +
+      '<div class="vsMid"><span>VS</span><span class="timer" id="vsTimer">45</span></div>' +
       '<div class="vsSide bot" id="vsBotSide"><div class="who">' + st.opponent.emoji + " " + esc(st.opponent.name) + '</div><div class="pts" id="vsBotScore">0</div></div></div>' +
       '<div class="tug"><i id="vsTug"></i></div>' +
       '<div id="vsDialogue">' + esc(st.dialogue || "Match shuru! Pehla order jaldi complete karo!") + '</div>' +
       '<div class="orderBox' + (st.vip ? " vip" : "") + '" id="vsOrderBox"><div class="customerLine">' + st.customer + " Customer order" + (st.vip ? " · ⭐ VIP DOUBLE POINTS" : "") + '</div>' +
       '<div class="orderChips" id="vsOrderChips"></div><div class="patience"><i id="vsPatience"></i></div></div>' +
-      '<div class="vsItems">' + VS_ITEMS.map(function (it) {
+      '<div class="vsItems">' + (st.itemOrder || VS_ITEMS).map(function (it) {
         return '<button class="vsItem" data-vs-item="' + it.id + '"><span class="em">' + it.emoji + '</span>' + it.name + '</button>';
       }).join("") + '</div>' +
       '<div class="vsMeta"><span id="vsMetaOrders">Order 0</span><span id="vsMetaCombo">🔥 Combo 0</span><span id="vsMetaFrenzy"></span></div>';
@@ -1627,7 +1745,7 @@ var CONFIG = {
     var st = vsState; if (!st || st.phase !== "match") return;
     if ($("vsMyScore")) $("vsMyScore").textContent = st.playerScore;
     if ($("vsBotScore")) $("vsBotScore").textContent = Math.round(st.botScore);
-    if ($("vsTimer")) $("vsTimer").textContent = Math.max(0, Math.ceil(70 - el));
+    if ($("vsTimer")) $("vsTimer").textContent = Math.max(0, Math.ceil(VS_DURATION - el));
     var total = st.playerScore + st.botScore;
     if ($("vsTug")) $("vsTug").style.width = (total ? st.playerScore / total * 100 : 50) + "%";
     if ($("vsMeSide")) $("vsMeSide").classList.toggle("leading", st.playerScore > st.botScore);
@@ -1635,7 +1753,7 @@ var CONFIG = {
     if ($("vsPatience")) $("vsPatience").style.width = Math.max(0, Math.min(100, (st.deadline - el) / st.patience * 100)) + "%";
     if ($("vsMetaOrders")) $("vsMetaOrders").textContent = "✅ Order " + st.ordersDone;
     if ($("vsMetaCombo")) $("vsMetaCombo").textContent = "🔥 Combo " + st.streak;
-    if ($("vsMetaFrenzy")) { $("vsMetaFrenzy").textContent = el >= 60 ? "⚡ FRENZY x2" : ""; $("vsMetaFrenzy").className = el >= 60 ? "frenzyTag" : ""; }
+    if ($("vsMetaFrenzy")) { $("vsMetaFrenzy").textContent = el >= VS_FRENZY_AT ? "⚡ FRENZY x2" : ""; $("vsMetaFrenzy").className = el >= VS_FRENZY_AT ? "frenzyTag" : ""; }
   }
   function vsSay(text) {
     var st = vsState; if (!st) return;
@@ -1681,16 +1799,16 @@ var CONFIG = {
   }
   function botStep(el) {
     var st = vsState;
-    var remainingTime = Math.max(1, 70 - el);
+    var remainingTime = Math.max(1, VS_DURATION - el);
     var stepsLeft = Math.max(1, remainingTime / 1.0);
     var inc = Math.max(0, st.botTarget - st.botScore) / stepsLeft * (0.45 + Math.random() * 1.2);
     var r = Math.random();
     if (r < 0.12) inc = 0;                       /* bot mistake: score rukta hai */
     else if (r > 0.90) inc *= 1.9;               /* bot combo burst */
     var diff = st.playerScore - st.botScore;
-    if (diff > 1000) inc *= st.opponent.id === "tax" ? 1.05 : 1.15;
-    else if (diff < -1000) inc *= st.opponent.id === "tax" ? 0.98 : 0.90;
-    if (el > 65) inc = Math.max(inc, Math.max(0, st.botTarget - st.botScore) / Math.max(1, (70 - el) / 0.8) * 0.8);
+    if (diff > 700) inc *= st.opponent.id === "tax" ? 1.05 : 1.15;
+    else if (diff < -700) inc *= st.opponent.id === "tax" ? 0.98 : 0.90;
+    if (el > 41) inc = Math.max(inc, Math.max(0, st.botTarget - st.botScore) / Math.max(1, (VS_DURATION - el) / 0.8) * 0.8);
     st.botScore = Math.min(st.botTarget * 1.02, st.botScore + inc);
     st.nextBotAt = el + 0.7 + Math.random() * 0.6;
   }
@@ -1708,15 +1826,15 @@ var CONFIG = {
       if (st.phase !== "match") return;
       var el = vsElapsed();
       if (el >= st.nextBotAt) botStep(el);
-      if (el >= st.deadline && el < 70) {
+      if (el >= st.deadline && el < VS_DURATION) {
         st.mistakes++; st.streak = 0; st.playerScore = Math.max(0, st.playerScore - 75);
         vsSay("⌛ Customer chala gaya! -75 points");
         beep(220, .14, "sawtooth", .045);
         newVsOrder(el); renderVsMatch();
       }
-      if (el >= 60 && !st.frenzySaid) { st.frenzySaid = true; vsSay("⚡ LAST 10 SECOND! FRENZY TIME — double points!"); }
+      if (el >= VS_FRENZY_AT && !st.frenzySaid) { st.frenzySaid = true; vsSay("⚡ LAST 8 SECOND! FRENZY TIME — double points!"); }
       updateVsHud(el); checkVsLead(el);
-      if (el >= 70) finishVs();
+      if (el >= VS_DURATION) finishVs();
     }, 100);
   }
   function finishVs() {
@@ -1729,14 +1847,14 @@ var CONFIG = {
     if (won) { S.vs.wins++; if (st.opponent.id === "tax") S.vs.taxWins++; trackDaily("vsWins", 1); }
     else if (draw) S.vs.draws++; else S.vs.losses++;
     S.vs.best = Math.max(S.vs.best || 0, st.playerScore);
-    S.vs.vsAt = NOW() + 120000;
+    S.vs.vsAt = NOW() + VS_COOLDOWN_MS;
     var margin = Math.abs(st.playerScore - st.botScore);
     var reward = Math.max(300, baseIps() * st.opponent.reward);
     if (won) reward *= 1 + Math.min(0.5, margin / 8000);
     else if (draw) reward *= 0.5; else reward *= 0.25;
     reward = Math.round(reward);
     addCash(reward); save();
-    if (won) { chime(); confetti(); }
+    if (won) { chime(); confetti(); sheruCheer(); }
     $("vsSub").textContent = "Match khatam!";
     $("vsContent").innerHTML =
       '<div class="vsResult"><div class="crownBig">' + (won ? "👑" : draw ? "🤝" : st.opponent.emoji) + '</div>' +
@@ -1746,6 +1864,7 @@ var CONFIG = {
       (won && st.opponent.id === "tax" ? "<br>🏅 TAX UNCLE BADGE MILA! Perfect game!" : "") + '</div>' +
       '<div class="reward">+' + fmt(reward) + '</div>' +
       '<div class="vsResultBtns"><button class="goldBtn" id="vsRematch">🔄 REMATCH</button><button class="greenBtn" id="vsToMission">🎯 MISSION</button></div>' +
+      '<!-- Future rewarded ad button/code goes here --><button class="rewardedAdSlot" id="adSlotResultRewarded" disabled>🎁 Rewarded ad jald aayega</button>' +
       '<div class="dashNote" id="vsCooldownNote"></div></div>';
     function updRematch() {
       var wait = (S.vs.vsAt || 0) - NOW(), btn = $("vsRematch"), note = $("vsCooldownNote");
@@ -1771,7 +1890,7 @@ var CONFIG = {
     clearInterval(vsTickTimer); vsTickTimer = null;
     if (st && forfeitLoss && st.phase === "match" && !st.finished) {
       ensureDaily();
-      S.vs.losses++; S.vs.best = Math.max(S.vs.best || 0, st.playerScore); S.vs.vsAt = NOW() + 120000; save();
+      S.vs.losses++; S.vs.best = Math.max(S.vs.best || 0, st.playerScore); S.vs.vsAt = NOW() + VS_COOLDOWN_MS; save();
       toast("⚔️ Match chhod diya — haar count ho gayi");
     }
     vsState = null;
@@ -1814,7 +1933,7 @@ var CONFIG = {
     else if (gap > 0) addCash(ips() * gap);
   });
   window.addEventListener("pagehide", save);
-  if (location.hash === "#dev") window.__dev = { S: S, rain: startRain, raid: raid, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, renderLocalRanking: renderLocalRanking, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs };
+  if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs };
   renderList(); renderHud(); save(); requestAnimationFrame(loop);
 })();
 
