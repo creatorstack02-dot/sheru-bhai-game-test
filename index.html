@@ -290,6 +290,112 @@ html,body{scrollbar-width:none}
 #lbList{flex:0 0 auto;overflow:visible}
 @media (max-height:650px){#stage{height:29dvh;min-height:170px}#lbTitle{font-size:22px}#lbPodium{gap:6px;margin-top:7px}#lbPodium .p1 .podHero{height:68px}#lbPodium .p1 .podBlock{height:44px}#lbPodium .p2 .podHero,#lbPodium .p3 .podHero{height:50px}.podEmpty{height:44px;width:44px;font-size:24px}.p2 .podBlock{height:36px}.p3 .podBlock{height:30px}.podBlock span{font-size:24px}#lbMe{padding:7px 11px}.meRank{font-size:30px}.memoryCard{font-size:32px}}
 
+
+/* ===== Update: home combo/dialogue, pause, Chai Order VS, ranking path ===== */
+.stageCtl{position:absolute;left:8px;top:8px;z-index:6;display:flex;gap:6px}
+.stageCtl button{width:36px;height:36px;border-radius:12px;border:2px solid #000;background:rgba(20,10,45,.78);color:#fff;font-size:17px;font-weight:900;display:grid;place-items:center;box-shadow:0 3px 0 #000;cursor:pointer;font-family:inherit}
+.stageCtl button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+#sheruBubble{position:absolute;right:8px;top:44px;z-index:6;max-width:62%;background:#fff;color:#24164d;border:3px solid #000;border-radius:16px;padding:7px 10px;font-size:13.5px;font-weight:900;line-height:1.2;box-shadow:0 4px 0 #000;display:none;animation:pop .22s ease-out}
+#sheruBubble:after{content:"";position:absolute;left:24px;bottom:-11px;border:6px solid transparent;border-top:7px solid #000}
+#sheruBubble.show{display:block}
+#comboMeter{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;width:min(76%,300px);background:rgba(0,0,0,.62);border:2px solid #ffd84a;border-radius:14px;padding:4px 9px 7px;display:none;text-align:center}
+#comboMeter.show{display:block}
+#comboTxt{font-size:13px;font-weight:900;color:#ffd84a;text-shadow:0 2px 0 #000;line-height:1.1}
+#comboBar{height:8px;background:#24164d;border-radius:6px;overflow:hidden;margin-top:3px;border:1px solid #000}
+#comboBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5f9e,#ffb300,#7dff7a)}
+.float.crit{font-size:27px;color:#ffd84a;text-shadow:0 3px 0 #000,0 0 16px rgba(255,216,74,.9);z-index:7}
+/* pause overlay */
+#pauseOverlay{position:absolute;inset:0;z-index:48;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,4,20,.82)}
+#pauseOverlay.show{display:flex}
+.pauseBox{width:100%;max-width:350px;background:linear-gradient(#3d2a78,#24164d);border:3px solid #000;border-radius:24px;box-shadow:0 6px 0 #000,0 0 0 3px #ffd84a inset;padding:20px 16px 16px;text-align:center;animation:pop .25s ease-out}
+.pauseBox h2{font-size:30px;font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000;line-height:1}
+.pauseBox p{font-size:14.5px;font-weight:800;color:#e9e2ff;margin:9px 0 4px;line-height:1.35}
+.pauseBtns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+#restartConfirm{display:none;margin-top:12px;background:rgba(255,61,127,.16);border:2px dashed #ff5f9e;border-radius:16px;padding:11px}
+#restartConfirm.show{display:block}
+#restartConfirm p{color:#ffd7e6;margin:0 0 9px}
+.confirmRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dangerBtn{background:linear-gradient(#ff5f7a,#d61d4a)!important;color:#fff!important}
+/* ranking tools + winding path */
+#lbTools{display:flex;gap:7px;align-items:center;margin-top:10px;flex:0 0 auto}
+#lbTools .filterBtn{flex:1;border:2px solid #000;border-radius:12px;background:#3d2a78;color:#e9e2ff;font-family:inherit;font-weight:900;font-size:13px;padding:8px 4px;box-shadow:0 3px 0 #000;cursor:pointer}
+#lbTools .filterBtn.on{background:linear-gradient(#ffe14a,#ff9d00);color:#000}
+#myPosBtn{flex:1.15;border:2px solid #000;border-radius:12px;background:linear-gradient(#7dff7a,#2fbf4a);color:#062b10;font-family:inherit;font-weight:900;font-size:13px;padding:8px 4px;box-shadow:0 3px 0 #000;cursor:pointer}
+.rankPath{position:relative;padding:8px 2px 16px}
+.rankPath:before{content:"";position:absolute;left:50%;top:0;bottom:8px;border-left:5px dashed rgba(255,216,74,.55);transform:translateX(-50%)}
+.pathRow{position:relative;display:flex;align-items:center;min-height:82px}
+.pathRow.left{justify-content:flex-start;padding-left:6%}
+.pathRow.right{justify-content:flex-end;padding-right:6%}
+.pathNode{width:58px;height:58px;flex:0 0 58px;border-radius:50%;border:3px solid #000;background:radial-gradient(circle at 35% 30%,#fff7cc,#ffb300 68%);color:#000;display:grid;place-items:center;font-size:21px;font-weight:900;box-shadow:0 5px 0 #000;z-index:1}
+.pathRow.waiting .pathNode{background:radial-gradient(circle at 35% 30%,#6d5aa8,#3d2a78 72%);color:#ffd84a}
+.pathLabel{max-width:58%;background:rgba(0,0,0,.52);border:2px solid rgba(255,216,74,.5);border-radius:14px;padding:6px 9px;font-weight:900;font-size:13px;line-height:1.2}
+.pathLabel small{display:block;color:#c9b8ff;font-size:11px;font-weight:800;margin-top:1px}
+.pathRow.left .pathLabel{margin-left:9px;text-align:left}
+.pathRow.right .pathLabel{margin-right:9px;text-align:right;order:-1}
+.pod.me{outline:3px solid #7dff7a;outline-offset:2px}
+.pod.pulse{animation:rankPulse .8s ease-in-out 2}
+@keyframes rankPulse{50%{transform:scale(1.045);box-shadow:0 5px 0 #000,0 0 34px #7dff7a}}
+.stateRow{display:flex;gap:8px;margin-top:8px}
+.stateRow select{flex:1;min-width:0;border:3px solid #000;border-radius:13px;padding:10px;font-size:15px;font-weight:900;font-family:inherit;outline:none;background:#fff;color:#24164d}
+/* Chai Order VS */
+#vsGame{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#7c2d12 0,#3b1454 42%,#120b26 82%);overflow:hidden}
+#vsGame.show{display:flex}
+.vsHead{display:flex;align-items:center;gap:8px}
+.vsTitle{flex:1;text-align:center;font-size:26px;font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000;line-height:1}
+.vsSub{text-align:center;font-weight:900;color:#ffe9c9;font-size:13px;margin-top:5px;text-shadow:0 2px 0 #000}
+#vsContent{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:10px}
+.vsCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:auto 0}
+.vsCard{aspect-ratio:.72;border:3px solid #000;border-radius:20px;background:repeating-linear-gradient(45deg,#7c3aed 0 12px,#5b21b6 12px 24px);box-shadow:0 6px 0 #000;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;transition:transform .35s,background .35s}
+.vsCard .cardBack{font-size:44px;filter:drop-shadow(0 3px 0 #000)}
+.vsCard .cardHint{font-size:11px;font-weight:900;color:#ffd84a}
+.vsCard.open{background:linear-gradient(160deg,#fff7cc,#ffd84a);color:#24164d;transform:rotateY(360deg) scale(1.02);cursor:default}
+.vsCard.open .oppEmoji{font-size:46px;line-height:1}
+.vsCard.open .oppName{font-size:15px;font-weight:900;line-height:1.05;text-align:center}
+.vsCard.open .oppDiff{font-size:11px;font-weight:900;color:#7c2d12}
+.vsCard.selected{outline:4px solid #7dff7a;transform:scale(1.09);box-shadow:0 7px 0 #000,0 0 28px rgba(125,255,122,.85);z-index:1}
+.vsCard.dim{opacity:.62;filter:grayscale(.35)}
+.vsBanner{text-align:center;font-size:21px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;line-height:1.15;margin:4px 0 8px;min-height:50px}
+.vsBanner b{color:#ffd84a;font-size:27px;display:block}
+.vsCount{margin:auto;text-align:center;font-size:74px;font-weight:900;color:#ffd84a;text-shadow:0 6px 0 #000;animation:pop .3s ease-out}
+.vsScore{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:stretch}
+.vsSide{background:rgba(0,0,0,.5);border:2px solid rgba(255,216,74,.65);border-radius:16px;padding:7px 8px;text-align:center;min-width:0}
+.vsSide .who{font-size:12px;font-weight:900;color:#ffe9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsSide .pts{font-size:25px;font-weight:900;line-height:1;color:#7dff7a;text-shadow:0 2px 0 #000}
+.vsSide.bot .pts{color:#ff8fb3}
+.vsSide.leading{border-color:#7dff7a;box-shadow:0 0 16px rgba(125,255,122,.55)}
+.vsMid{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#ffd84a;text-shadow:0 2px 0 #000}
+.vsMid .timer{font-size:23px;color:#fff}
+.tug{height:16px;border:2px solid #000;border-radius:10px;background:#ff5f9e;overflow:hidden;margin-top:8px;position:relative}
+.tug i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#2fbf4a,#7dff7a);transition:width .25s}
+#vsDialogue{min-height:34px;text-align:center;font-weight:900;color:#ffd84a;text-shadow:0 2px 0 #000;font-size:15px;padding:7px 4px 2px;line-height:1.2}
+.orderBox{background:linear-gradient(#fff7cc,#ffe9a8);color:#24164d;border:3px solid #000;border-radius:20px;box-shadow:0 5px 0 #000;padding:10px;margin-top:4px;text-align:center}
+.orderBox.vip{background:linear-gradient(#ffe14a,#ff9d00);box-shadow:0 5px 0 #000,0 0 24px rgba(255,216,74,.8)}
+.orderBox.shake{animation:vsShake .3s}
+@keyframes vsShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.customerLine{font-weight:900;font-size:14px}
+.orderChips{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:7px}
+.orderChip{background:#fff;border:2px solid #000;border-radius:13px;padding:5px 8px;font-weight:900;font-size:15px}
+.orderChip.done{background:#7dff7a;opacity:.75;text-decoration:line-through}
+.orderChip.next{outline:3px solid #ff5f9e;transform:scale(1.07)}
+.patience{height:11px;background:#d8c9ff;border:2px solid #000;border-radius:8px;overflow:hidden;margin-top:9px}
+.patience i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3d7f,#ffb300,#2fbf4a)}
+.vsItems{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.vsItem{border:3px solid #000;border-radius:18px;background:linear-gradient(#3d2a78,#24164d);color:#fff;font-family:inherit;font-weight:900;padding:10px 3px 8px;box-shadow:0 4px 0 #000;cursor:pointer;line-height:1.1}
+.vsItem .em{display:block;font-size:34px;line-height:1.1}
+.vsItem:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #000}
+.vsMeta{display:flex;justify-content:space-between;gap:7px;margin-top:10px;font-weight:900;font-size:12.5px;color:#ffe9c9}
+.vsMeta span{background:rgba(0,0,0,.42);border-radius:10px;padding:4px 8px}
+.frenzyTag{color:#ff8fb3!important}
+.vsResult{margin:auto 0;text-align:center;background:rgba(0,0,0,.38);border:3px solid #ffd84a;border-radius:24px;padding:18px 14px;box-shadow:0 6px 0 #000}
+.vsResult .crownBig{font-size:52px;line-height:1}
+.vsResult h2{font-size:31px;font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000;line-height:1.05;margin-top:4px}
+.vsResult .finalScore{font-size:22px;font-weight:900;margin-top:9px}
+.vsResult .stats{font-weight:800;color:#e9e2ff;font-size:14px;line-height:1.45;margin-top:8px}
+.vsResult .reward{font-size:29px;font-weight:900;color:#7dff7a;text-shadow:0 3px 0 #000;margin-top:8px}
+.vsResultBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.vsResultBtns button{padding:13px 5px;font-size:16px}
+@media (max-height:650px){.vsTitle{font-size:22px}.vsItem .em{font-size:27px}.vsItem{padding:7px 2px 6px}.orderBox{padding:7px}.vsSide .pts{font-size:21px}#vsDialogue{min-height:28px;font-size:13.5px;padding-top:4px}.vsItems{gap:7px;margin-top:8px}.pathRow{min-height:72px}}
+
 </style>
 </head>
 <body>
@@ -305,13 +411,16 @@ html,body{scrollbar-width:none}
     <div id="lookBar"><div id="lookFill"></div><div id="lookTxt"></div></div>
   </div>
   <div id="stage">
+    <div class="stageCtl"><button id="pauseBtn" aria-label="Pause menu">⏸</button><button id="fsBtn" aria-label="Full screen">⛶</button></div>
+    <div id="sheruBubble"></div>
+    <div id="comboMeter"><div id="comboTxt">🔥 COMBO</div><div id="comboBar"><i></i></div></div>
     <div id="tapHint">TAP SHERU!</div>
     <div id="boostTag">2x INCOME</div>
     <div id="heroWrap"><img id="hero" alt="hero" draggable="false"/></div>
   </div>
   <div id="actions">
     <button class="act" id="rainBtn">🪙 GOLDEN COIN RUN<small id="rainSub">Ready!</small></button>
-    <button class="act" id="gamesBtn">🎮 GAMES<small>3 mini-games</small></button>
+    <button class="act" id="gamesBtn">🎮 GAMES<small>4 mini-games</small></button>
     <button class="act" id="boostBtn">⚡ 2x INCOME<small id="boostSub">for 3 min</small></button>
   </div>
   <div id="listHead"><span>🏢 BUSINESSES</span><div id="multi"><button data-m="1" class="on">x1</button><button data-m="10">x10</button><button data-m="max">MAX</button></div></div>
@@ -348,6 +457,11 @@ html,body{scrollbar-width:none}
         <div class="gameInfo"><div class="gameName">Sheru Memory Match</div><div class="gameDesc">New game! Same business cards ke 6 pair milao.</div><div class="gameStatus" id="memoryStatus">Ready!</div></div>
         <button class="playBtn2" id="playMemory">PLAY</button>
       </div>
+      <div class="gameCard">
+        <div class="gameIcon">⚔️</div>
+        <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">Card choose karo, random opponent se 70 sec ki order battle! Tax Uncle sabse bada boss hai.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
+        <button class="playBtn2" id="playVs">PLAY</button>
+      </div>
       <div class="sectionLabel">📅 AAJ KE MISSION</div>
       <div id="dailyMissions"></div>
     </div>
@@ -361,6 +475,26 @@ html,body{scrollbar-width:none}
     <div class="memoryStats"><span id="memoryTime">⏱ 60</span><span id="memoryPairs">Pair 0/6</span><span id="memoryMoves">Move 0</span></div>
     <div id="memoryGrid"></div>
     <div class="memoryHelp">Do same cards milao. Jaldi complete karoge to zyada ₹ milega!</div>
+  </div>
+  <div id="vsGame">
+    <div class="vsHead"><div style="width:34px"></div><div class="vsTitle">☕ CHAI ORDER VS</div><button class="iconBtn" id="vsClose" aria-label="Close VS">✕</button></div>
+    <div class="vsSub" id="vsSub">Ek card choose karo — opponent random hoga!</div>
+    <div id="vsContent"></div>
+  </div>
+  <div id="pauseOverlay">
+    <div class="pauseBox">
+      <h2>⏸ PAUSED</h2>
+      <p id="pauseText">Game ruka hua hai. Tumhari progress bilkul safe hai.</p>
+      <div class="pauseBtns">
+        <button class="mbtn" id="pauseContinue">▶ CONTINUE / PLAY AGAIN</button>
+        <button class="mbtn grey" id="pauseHome">🏠 HOME</button>
+        <button class="mbtn dangerBtn" id="pauseRestart">🔄 RESTART GAME</button>
+      </div>
+      <div id="restartConfirm">
+        <p>Pakka restart karna hai?<br>Cash, business, level aur mini-game progress sab reset ho jayega. Naam aur state bacha rahega.</p>
+        <div class="confirmRow"><button class="mbtn dangerBtn" id="restartYes">HAAN, RESTART</button><button class="mbtn grey" id="restartNo">CANCEL</button></div>
+      </div>
+    </div>
   </div>
   <nav id="bottomNav" aria-label="Game menu">
     <button class="navBtn active" data-screen="home"><span class="navIcon">🏠</span><span>Home</span></button>
@@ -376,6 +510,7 @@ html,body{scrollbar-width:none}
   </div>
   <div id="lbPanel">
     <div id="lbHead"><div id="lbBanner"><div id="lbTitle">SHERU RANKING</div><div id="lbSub">👑 Rank 1 sabse upar</div></div><button class="iconBtn" id="lbClose" aria-label="Close">✕</button></div>
+    <div id="lbTools"><button class="filterBtn on" data-rank-filter="all">🇮🇳 All India</button><button class="filterBtn" data-rank-filter="state">📍 Mera State</button><button id="myPosBtn">🎯 Meri Position</button></div>
     <div id="lbPodium"></div>
     <div id="lbMe"></div>
     <div id="lbList"></div>
@@ -474,12 +609,24 @@ var CONFIG = {
             boostUntil: 0, blessUntil: 0, rainAt: 0, lastAd: 0, last: 0, snd: 1, taps: 0,
             managers: B.map(function () { return 0; }), daily: null,
             mini: { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 },
-            name: "", cc: "", uid: "", tok: "", rtok: "", exp: 0, sent: 0 };
+            vs: { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 },
+            name: "", state: "", cc: "", uid: "", tok: "", rtok: "", exp: 0, sent: 0 };
   try { var sv = JSON.parse(localStorage.getItem(C.SAVE_KEY) || "null"); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
+  if (!Array.isArray(S.lv)) S.lv = B.map(function (_, i) { return i === 0 ? 1 : 0; });
   while (S.lv.length < B.length) S.lv.push(0);
+  S.lv = S.lv.slice(0, B.length).map(function (x) { return Math.max(0, Math.floor(+x || 0)); });
   if (!Array.isArray(S.managers)) S.managers = B.map(function () { return 0; });
   while (S.managers.length < B.length) S.managers.push(0);
-  if (!S.mini) S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+  S.managers = S.managers.slice(0, B.length).map(function (x) { return x ? 1 : 0; });
+  if (!S.mini || typeof S.mini !== "object") S.mini = {};
+  ["hideAt", "memoryAt", "memoryWins", "hideWins", "coinRuns"].forEach(function (k) { S.mini[k] = Math.max(0, +S.mini[k] || 0); });
+  if (!S.vs || typeof S.vs !== "object") S.vs = {};
+  ["wins", "losses", "draws", "best", "taxWins", "vsAt"].forEach(function (k) { S.vs[k] = Math.max(0, +S.vs[k] || 0); });
+  ["cash", "earned", "taps", "boostUntil", "blessUntil", "rainAt", "lastAd", "sent"].forEach(function (k) { S[k] = Math.max(0, +S[k] || 0); if (!isFinite(S[k])) S[k] = 0; });
+  S.look = Math.max(0, Math.min(C.LOOKS.length - 1, Math.floor(+S.look || 0)));
+  if (typeof S.name !== "string") S.name = "";
+  if (typeof S.state !== "string") S.state = "";
+  if (typeof S.cc !== "string") S.cc = "";
   if (!S.rainAt) S.rainAt = NOW() + 45000;
   function save() { S.last = NOW(); try { localStorage.setItem(C.SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -595,11 +742,18 @@ var CONFIG = {
   /* ---------- tapping ---------- */
   var stage = $("stage");
   stage.addEventListener("pointerdown", function (e) {
-    var v = tapValue(); addCash(v); S.taps++; trackDaily("taps", 1);
+    if (pauseOpen) return;
+    if (e.target.closest && e.target.closest(".stageCtl")) return;
+    var combo = registerTapCombo();
+    var critical = Math.random() < 0.05;
+    var v = tapValue() * combo.mult * (critical ? 10 : 1); addCash(v); S.taps++; trackDaily("taps", 1);
+    if (critical) { if (navigator.vibrate) try { navigator.vibrate(60); } catch (err) {} beep(1400, .16, "triangle", .08); if (Math.random() < .6) sheruSay(pickLine(CRIT_LINES), true); }
+    else if (combo.milestone) sheruSay(combo.count + " combo! " + pickLine(COMBO_LINES), true);
+    else if (S.taps % 25 === 0) sheruSay(pickLine(TAP_LINES));
     if (S.taps > 6) $("tapHint").style.display = "none";
     hero.classList.add("pop"); setTimeout(function () { hero.classList.remove("pop"); }, 80);
     var r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    var f = document.createElement("div"); f.className = "float"; f.textContent = "+" + fmt(v);
+    var f = document.createElement("div"); f.className = "float" + (critical ? " crit" : ""); f.textContent = (critical ? "💥 CRITICAL x10 +" : "+") + fmt(v);
     f.style.left = (x - 30) + "px"; f.style.top = (y - 30) + "px"; stage.appendChild(f); setTimeout(function () { f.remove(); }, 900);
     var c = document.createElement("img"); c.className = "coin"; c.src = C.GOLD_IMG; c.style.left = (x - 13) + "px"; c.style.top = (y - 13) + "px";
     var dx = (Math.random() - .5) * 120; c.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(" + dx + "px,-90px) rotate(" + (dx * 3) + "deg)", opacity: 0 }], { duration: 700, easing: "ease-out" });
@@ -667,7 +821,7 @@ var CONFIG = {
   /* ---------- random events ---------- */
   var nextEvent = NOW() + 90000 + Math.random() * 60000;
   function eventTick() {
-    if (open || raining || NOW() < nextEvent || S.lv.reduce(function (a, b) { return a + b; }, 0) < 3) return;
+    if (open || raining || pauseOpen || vsActive() || NOW() < nextEvent || S.lv.reduce(function (a, b) { return a + b; }, 0) < 3) return;
     nextEvent = NOW() + 120000 + Math.random() * 120000;
     if (Math.random() < 0.55) raid(); else uncle();
   }
@@ -844,7 +998,7 @@ var CONFIG = {
       $("lbFoot").textContent = "Ranked by total money earned · live worldwide";
     }).catch(function () { $("lbList").innerHTML = '<div class="lbLoad">Could not load. Check your internet.</div>'; });
   }
-  function meCard(r, sub, tip) { return '<div class="meRank">' + r + '</div><div class="meInfo"><div class="meName">' + flag(S.cc) + esc(S.name || "Sheru Fan") + '</div><div class="meScore">' + fmt(S.earned) + '</div><div class="meSub">' + sub + '</div></div>' + (tip ? '<div class="meTip">' + tip + '</div>' : ""); }
+  function meCard(r, sub, tip) { return '<div class="meRank">' + r + '</div><div class="meInfo"><div class="meName">' + flag(S.cc) + esc(S.name || "Sheru Fan") + (S.state ? ' <small>(' + esc(S.state) + ')</small>' : '') + '</div><div class="meScore">' + fmt(S.earned) + '</div><div class="meSub">' + sub + '</div></div>' + (tip ? '<div class="meTip">' + tip + '</div>' : ""); }
   function submitNow(done) {
     var sc = Math.floor(S.earned);
     auth(function (ok) { if (!ok) return done();
@@ -871,7 +1025,7 @@ var CONFIG = {
     if (rq && /Android|Mobi/i.test(navigator.userAgent) && !document.fullscreenElement) { try { var pr = rq.call(d, { navigationUI: "hide" }); if (pr && pr.then) pr.then(function () { try { screen.orientation.lock("portrait").catch(function () {}); } catch (e) {} }).catch(function () {}); } catch (e) {} }
   }
   $("playBtn").onclick = function () {
-    beep(660, .1, "triangle", .06); playing = true;
+    beep(660, .1, "triangle", .06); playing = true; armBackTrap();
     if (C.DIRECT_LINK && C.DIRECT_LINK_ON_PLAY) { openDL(); document.addEventListener("pointerdown", function once() { document.removeEventListener("pointerdown", once, true); goFull(); }, true); }
     else goFull();
     var sp = $("splash"); sp.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.08)" }], { duration: 350, fill: "forwards" }); setTimeout(function () { sp.style.display = "none"; }, 360);
@@ -909,9 +1063,11 @@ var CONFIG = {
   var managerNames = ["Chotu Manager", "Munshi Ji", "Smart Babu", "Captain Manager", "Hotel Raja", "Pilot Manager", "Airport Boss"];
   function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function ensureDaily() {
-    if (!S.daily || S.daily.date !== todayKey()) S.daily = { date: todayKey(), taps: 0, buys: 0, coinRuns: 0, hideWins: 0, memoryWins: 0, claimed: {} };
-    if (!S.daily.claimed) S.daily.claimed = {};
-    if (!S.mini) S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+    if (!S.daily || S.daily.date !== todayKey()) S.daily = { date: todayKey(), taps: 0, buys: 0, coinRuns: 0, hideWins: 0, memoryWins: 0, vsWins: 0, claimed: {} };
+    if (!S.daily.claimed || typeof S.daily.claimed !== "object") S.daily.claimed = {};
+    ["taps", "buys", "coinRuns", "hideWins", "memoryWins", "vsWins"].forEach(function (k) { S.daily[k] = Math.max(0, +S.daily[k] || 0); });
+    if (!S.mini || typeof S.mini !== "object") S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+    if (!S.vs || typeof S.vs !== "object") S.vs = { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 };
     if (!Array.isArray(S.managers)) S.managers = B.map(function () { return 0; });
     while (S.managers.length < B.length) S.managers.push(0);
   }
@@ -999,7 +1155,8 @@ var CONFIG = {
       { id: "buys", icon: "🏢", name: "5 business level khareedo", desc: "Koi bhi business upgrade karo", progress: S.daily.buys || 0, target: 5, reward: Math.max(300, base * 150) },
       { id: "coinRuns", icon: "🪙", name: "Golden Coin Run khelo", desc: "Gold coin aur ₹ pakdo", progress: S.daily.coinRuns || 0, target: 1, reward: Math.max(200, base * 90) },
       { id: "hideWins", icon: "🙈", name: "Hide the Cash jeeto", desc: "Tax raid se cash bachao", progress: S.daily.hideWins || 0, target: 1, reward: Math.max(250, base * 120) },
-      { id: "memoryWins", icon: "🧠", name: "Memory Match complete karo", desc: "6 pair milao", progress: S.daily.memoryWins || 0, target: 1, reward: Math.max(300, base * 150) }
+      { id: "memoryWins", icon: "🧠", name: "Memory Match complete karo", desc: "6 pair milao", progress: S.daily.memoryWins || 0, target: 1, reward: Math.max(300, base * 150) },
+      { id: "vsWins", icon: "⚔️", name: "1 VS match jeeto", desc: "Chai Order VS me opponent ko harao", progress: S.daily.vsWins || 0, target: 1, reward: Math.max(350, base * 180) }
     ];
   }
   function updateMiniStatus() {
@@ -1007,9 +1164,11 @@ var CONFIG = {
     if ($("coinRunStatus")) $("coinRunStatus").textContent = timeLeftText(S.rainAt - t);
     if ($("hideCashStatus")) $("hideCashStatus").textContent = timeLeftText((S.mini.hideAt || 0) - t);
     if ($("memoryStatus")) $("memoryStatus").textContent = timeLeftText((S.mini.memoryAt || 0) - t);
+    if ($("vsStatus")) $("vsStatus").textContent = (S.vs.vsAt || 0) > t ? timeLeftText(S.vs.vsAt - t) : "Ready! 70 sec battle" + (S.vs.best ? " · Best " + S.vs.best : "");
     if ($("playCoinRun")) $("playCoinRun").disabled = S.rainAt > t;
     if ($("playHideCash")) $("playHideCash").disabled = (S.mini.hideAt || 0) > t;
     if ($("playMemory")) $("playMemory").disabled = (S.mini.memoryAt || 0) > t;
+    if ($("playVs")) $("playVs").disabled = (S.vs.vsAt || 0) > t;
   }
   function renderMissions() {
     ensureDaily(); updateMiniStatus();
@@ -1037,6 +1196,7 @@ var CONFIG = {
     S.mini.hideAt = NOW() + 120000; save(); showScreen("home"); raid();
   };
   $("playMemory").onclick = openMemory;
+  $("playVs").onclick = openVs;
 
   /* Dashboard / profile */
   function renderDashboard() {
@@ -1045,9 +1205,10 @@ var CONFIG = {
     var levels = S.lv.reduce(function (a, b) { return a + b; }, 0);
     var managers = S.managers.filter(function (x) { return x; }).length;
     $("dashboardContent").innerHTML =
-      '<div class="dashCard"><div class="profileTop"><img alt="" src="' + C.LOOKS[S.look].img + '"><div><div class="profileName">' + esc(S.name || "Sheru Fan") + '</div><div class="profileLook">' + esc(C.LOOKS[S.look].name) + ' · ' + (LB && myRank ? "World Rank #" + myRank : "Local Rank #1") + '</div></div></div>' +
+      '<div class="dashCard"><div class="profileTop"><img alt="" src="' + C.LOOKS[S.look].img + '"><div><div class="profileName">' + esc(S.name || "Sheru Fan") + '</div><div class="profileLook">' + esc(C.LOOKS[S.look].name) + (S.state ? ' · 📍 ' + esc(S.state) : '') + ' · ' + (LB && myRank ? "World Rank #" + myRank : "Local Rank #1") + '</div></div></div>' +
       '<div class="nameRow"><input id="dashName" maxlength="14" placeholder="Apna naam likho" autocomplete="off" value="' + esc(S.name || "") + '"><button class="goldBtn" id="saveDashName">SAVE</button></div>' +
-      '<div class="dashNote">Ye naam ranking me dikhega.</div></div>' +
+      '<div class="stateRow"><select id="dashState" aria-label="Apna state choose karo"><option value="">📍 State choose karo</option>' + STATES.map(function (st) { return '<option value="' + esc(st) + '"' + (S.state === st ? " selected" : "") + '>' + esc(st) + '</option>'; }).join("") + '</select></div>' +
+      '<div class="dashNote">Naam aur state ranking me dikhega, jaise: ' + esc(S.name || "Sheru Fan") + (S.state ? " (" + esc(S.state) + ")" : " (State)") + '</div></div>' +
       '<div class="dashCard"><div class="statGrid">' +
       '<div class="statBox"><small>Cash</small><b class="green" id="dashCash">' + fmt(S.cash) + '</b></div>' +
       '<div class="statBox"><small>Total Kamai</small><b class="gold" id="dashEarned">' + fmt(S.earned) + '</b></div>' +
@@ -1059,33 +1220,54 @@ var CONFIG = {
       '<div class="statBox"><small>Total Tap</small><b>' + (S.taps || 0) + '</b></div>' +
       '<div class="statBox"><small>Coin Run</small><b>' + (S.mini.coinRuns || 0) + ' baar</b></div>' +
       '<div class="statBox"><small>Memory Win</small><b>' + (S.mini.memoryWins || 0) + ' baar</b></div>' +
+      '<div class="statBox"><small>VS Jeet / Haar</small><b>' + (S.vs.wins || 0) + ' / ' + (S.vs.losses || 0) + '</b></div>' +
+      '<div class="statBox"><small>VS Best Score</small><b class="gold">' + (S.vs.best || 0) + '</b></div>' +
+      '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
+      '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
       '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>';
     $("saveDashName").onclick = function () {
       var v = $("dashName").value.replace(/[<>&"'\/\\]/g, "").trim().slice(0, 14);
       if (!v) { toast("Pehle naam likho"); return; }
-      S.name = v; S.cc = S.cc || guessCC(); save(); submit(true); chime(); toast("👋 Naam save ho gaya, " + v + "!"); renderDashboard();
+      S.name = v; S.state = $("dashState") ? $("dashState").value : S.state; S.cc = S.cc || guessCC(); save(); submit(true); chime(); toast("👋 Profile save ho gaya, " + v + (S.state ? " (" + S.state + ")" : "") + "!"); renderDashboard();
     };
+    if ($("dashState")) $("dashState").onchange = function () { S.state = this.value; save(); toast(S.state ? "📍 State save: " + S.state : "📍 State hata diya"); renderDashboard(); };
   }
 
   /* Ranking: #1 big on top, #2/#3 below, then rest */
   function podiumHTML(rowsData) {
     return [0, 1, 2].map(function (i) {
       var v = rowsData[i];
-      if (!v) return '<div class="pod p' + (i + 1) + ' empty"><div class="podEmpty">?</div><div class="podName">Waiting</div><div class="podScore">Player aayega</div><div class="podBlock"><span>' + (i + 1) + '</span></div></div>';
-      return '<div class="pod p' + (i + 1) + (v.k === S.uid || v.k === "me" ? " me" : "") + '">' + (i === 0 ? '<div class="crown">👑</div>' : "") + '<img class="podHero" alt="" src="' + lookImg(v.l) + '"><div class="podName">' + flag(v.c) + esc(v.n) + '</div><div class="podScore">' + fmt(v.s) + '</div><div class="podBlock"><span>' + (i + 1) + '</span>' + (i === 0 ? '<small>' + esc(C.TOP_TITLE) + '</small>' : "") + '</div></div>';
+      if (!v) return '<div class="pod p' + (i + 1) + ' empty"><div class="podEmpty">?</div><div class="podName">Waiting</div><div class="podScore">Real player aayega</div><div class="podBlock"><span>' + (i + 1) + '</span></div></div>';
+      return '<div class="pod p' + (i + 1) + (v.k === S.uid || v.k === "me" ? " me" : "") + '"' + (v.k === "me" ? ' id="myRankNode"' : '') + '>' + (i === 0 ? '<div class="crown">👑</div>' : "") + '<img class="podHero" alt="" src="' + lookImg(v.l) + '"><div class="podName">' + flag(v.c) + esc(v.n) + (v.st ? ' <small>(' + esc(v.st) + ')</small>' : '') + '</div><div class="podScore">' + fmt(v.s) + '</div><div class="podBlock"><span>' + (i + 1) + '</span>' + (i === 0 ? '<small>' + esc(C.TOP_TITLE) + '</small>' : "") + '</div></div>';
     }).join("");
   }
+  var rankFilter = "all";
   function renderLocalRanking() {
     ensureDaily(); $("lbPanel").classList.add("show");
-    var me = { k: "me", n: S.name || "Sheru Fan", c: S.cc || guessCC() || "IN", s: Math.floor(S.earned), l: S.look };
+    var me = { k: "me", n: S.name || "Sheru Fan", st: S.state || "", c: S.cc || guessCC() || "IN", s: Math.floor(S.earned), l: S.look };
     $("lbTitle").textContent = "SHERU RANKING";
-    $("lbSub").textContent = "👑 Rank 1 sabse upar";
+    $("lbSub").textContent = rankFilter === "state" ? (S.state ? "📍 " + S.state + " ranking" : "📍 Dashboard se state choose karo") : "👑 Rank 1 sabse upar · All India";
+    [].forEach.call(document.querySelectorAll("[data-rank-filter]"), function (b) { b.classList.toggle("on", b.dataset.rankFilter === rankFilter); });
     $("lbPodium").innerHTML = podiumHTML([me]);
-    $("lbMe").innerHTML = meCard("#1", "Tumhari local ranking", "Firebase connect hote hi yahan <b>world players</b> ke saath asli ranking dikhegi.");
-    $("lbList").innerHTML = '<div class="lbLoad">Abhi sirf tumhari progress dikh rahi hai.<br>Rank 2 aur Rank 3 ke liye players ka wait ho raha hai.</div>';
-    $("lbFoot").textContent = "Ranked by total ₹ earned";
+    $("lbMe").innerHTML = meCard("#1", "Tumhari local ranking" + (S.state ? " · " + esc(S.state) : ""), S.state ? "Firebase connect hote hi yahan <b>real players</b> ke saath asli ranking dikhegi." : "Dashboard me <b>apna state</b> choose karo, fir naam ke saath state dikhega.");
+    var waitSub = rankFilter === "state" && S.state ? esc(S.state) + " ka real player aayega" : "Firebase ke baad real player aayega";
+    var path = "";
+    for (var r = 4; r <= 13; r++) {
+      path += '<div class="pathRow waiting ' + (r % 2 === 0 ? "left" : "right") + '" id="rankNode' + r + '"><div class="pathNode">' + r + '</div><div class="pathLabel">⏳ Waiting<small>' + waitSub + '</small></div></div>';
+    }
+    $("lbList").innerHTML = '<div class="rankPath">' + path + '</div>';
+    $("lbFoot").textContent = "Ranked by total ₹ earned · Firebase baad me connect hoga, tab real players aayenge";
     $("rankTxt").textContent = "#1";
   }
+  [].forEach.call(document.querySelectorAll("[data-rank-filter]"), function (b) {
+    b.onclick = function () { rankFilter = b.dataset.rankFilter; beep(620, .05, "square", .025); if (!LB) renderLocalRanking(); else toast("Firebase ranking baad me aayegi"); };
+  });
+  $("myPosBtn").onclick = function () {
+    var el = $("myRankNode") || $("lbMe");
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el) { el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+    toast("🎯 Tum Rank #1 par ho" + (S.state ? " (" + S.state + ")" : ""));
+  };
   function openRanking() {
     ["businessScreen", "missionScreen", "dashboardScreen"].forEach(function (id) { $(id).classList.remove("show"); });
     currentScreen = "ranking";
@@ -1112,7 +1294,7 @@ var CONFIG = {
     renderMemory();
     clearInterval(memoryTimer);
     memoryTimer = setInterval(function () {
-      if (!memoryState || memoryState.done) return;
+      if (!memoryState || memoryState.done || pauseOpen) return;
       memoryState.left--; updateMemoryStats();
       if (memoryState.left <= 0) finishMemory(false);
     }, 1000);
@@ -1165,6 +1347,445 @@ var CONFIG = {
   }
   $("memoryClose").onclick = function () { closeMemory(); showScreen("mission"); };
 
+  /* ===== Update: states, home combo/dialogue, pause/fullscreen, Chai Order VS ===== */
+  var STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+  var TAP_LINES = ["Arre wah! Paisa baras raha hai! 💸", "Chai se airport tak ka safar chal raha hai!", "Tap karte raho, business badhta rahega!", "Sheru bhai full form me hai! 🔥", "Ek aur tap, ek aur note!"];
+  var COMBO_LINES = ["Full speed! Rukna mat!", "Haath me bijli hai kya? ⚡", "Combo todna mat bro!", "Sheru ka jalwa hai!"];
+  var CRIT_LINES = ["CRITICAL! Ye hui na baat! 💥", "Ek tap, dhamaka! 💥", "Tax Uncle bhi hairaan hai! 😄"];
+  function pickLine(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var lastDialogueAt = 0, bubbleTimer = null;
+  function sheruSay(text, force) {
+    var b = $("sheruBubble"); if (!b) return;
+    if (!force && NOW() - lastDialogueAt < 6000) return;
+    lastDialogueAt = NOW(); b.textContent = text; b.classList.add("show");
+    clearTimeout(bubbleTimer); bubbleTimer = setTimeout(function () { b.classList.remove("show"); }, 2600);
+  }
+  var comboCount = 0, comboLastAt = 0;
+  function comboMultFor(n) { return n >= 35 ? 3 : n >= 20 ? 2 : n >= 10 ? 1.5 : 1; }
+  function registerTapCombo() {
+    var t = NOW();
+    comboCount = (t - comboLastAt <= 1100) ? comboCount + 1 : 1;
+    comboLastAt = t;
+    updateComboMeter();
+    return { count: comboCount, mult: comboMultFor(comboCount), milestone: [10, 20, 35, 50, 75, 100].indexOf(comboCount) >= 0 };
+  }
+  function updateComboMeter() {
+    var m = $("comboMeter"); if (!m) return;
+    var left = 1100 - (NOW() - comboLastAt);
+    if (comboCount >= 3 && left > 0) {
+      m.classList.add("show");
+      $("comboTxt").textContent = "🔥 COMBO x" + comboCount + " · Tap income x" + comboMultFor(comboCount);
+      m.querySelector("#comboBar i").style.width = Math.max(0, left / 1100 * 100) + "%";
+    } else { m.classList.remove("show"); if (left <= 0) comboCount = 0; }
+  }
+  setInterval(updateComboMeter, 120);
+  setInterval(function () {
+    if (playing && currentScreen === "home" && !open && !pauseOpen && !vsActive() && Math.random() < .7) sheruSay(pickLine(TAP_LINES));
+  }, 20000);
+
+  /* ----- pause / fullscreen / back / restart ----- */
+  var pauseOpen = false, wasFullscreen = false, backArmed = false, restartArmed = false;
+  function enterFullscreen() {
+    if (document.fullscreenElement) return;
+    var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!rq) { toast("⛶ Is browser me fullscreen nahi mila"); return; }
+    try {
+      var pr = rq.call(d, { navigationUI: "hide" });
+      if (pr && pr.then) pr.then(function () { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(function () {}); } catch (e) {} }).catch(function () {});
+    } catch (e) { try { rq.call(d); } catch (e2) {} }
+  }
+  function toggleFullscreen() {
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+    else enterFullscreen();
+  }
+  function showPause(reason) {
+    if (!playing) return;
+    pauseOpen = true; restartArmed = false;
+    $("restartConfirm").classList.remove("show");
+    $("pauseText").textContent = reason === "fullscreen" ? "Full screen band ho gaya. Progress safe hai — Continue dabao, game wapas full screen hoga."
+      : reason === "back" ? "Back dab gaya? Koi baat nahi, game yahin ruka hai. Progress safe hai."
+      : vsActive() ? "VS match ruka hua hai, timer bhi pause hai. Progress safe hai."
+      : "Game ruka hua hai. Tumhari progress bilkul safe hai.";
+    $("pauseOverlay").classList.add("show");
+    vsPause(); save();
+  }
+  function hidePause() { pauseOpen = false; restartArmed = false; $("restartConfirm").classList.remove("show"); $("pauseOverlay").classList.remove("show"); }
+  function armBackTrap() {
+    if (backArmed) return;
+    try { history.pushState({ sheruGame: 1 }, "", location.href); backArmed = true; } catch (e) {}
+  }
+  window.addEventListener("popstate", function () {
+    if (!playing) return;
+    showPause("back");
+    try { history.pushState({ sheruGame: 1 }, "", location.href); } catch (e) {}
+  });
+  function onFullscreenChange() {
+    var fs = !!document.fullscreenElement;
+    if ($("fsBtn")) $("fsBtn").textContent = fs ? "🗗" : "⛶";
+    if (playing && wasFullscreen && !fs) showPause("fullscreen");
+    wasFullscreen = fs;
+  }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+  $("pauseBtn").onclick = function (e) { e.stopPropagation(); showPause("menu"); };
+  $("fsBtn").onclick = function (e) { e.stopPropagation(); toggleFullscreen(); };
+  $("pauseContinue").onclick = function () { hidePause(); vsResume(); enterFullscreen(); };
+  $("pauseHome").onclick = function () {
+    hidePause();
+    if (vsActive()) closeVs(vsState && vsState.phase === "match");
+    showScreen("home");
+  };
+  $("pauseRestart").onclick = function () { restartArmed = true; $("restartConfirm").classList.add("show"); };
+  $("restartNo").onclick = function () { restartArmed = false; $("restartConfirm").classList.remove("show"); };
+  $("restartYes").onclick = function () { if (restartArmed) doRestart(); };
+  function doRestart() {
+    var keep = { name: S.name, state: S.state, cc: S.cc, snd: S.snd, uid: S.uid, tok: S.tok, rtok: S.rtok, exp: S.exp };
+    closeVs(false); closeMemory();
+    raining = false; $("rain").classList.remove("show");
+    Q = []; open = false; $("modal").classList.remove("show");
+    S.cash = 0; S.earned = 0; S.lv = B.map(function (_, i) { return i === 0 ? 1 : 0; }); S.look = 0;
+    S.boostUntil = 0; S.blessUntil = 0; S.rainAt = NOW() + 45000; S.lastAd = 0; S.taps = 0; S.sent = 0;
+    S.managers = B.map(function () { return 0; }); S.daily = null;
+    S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+    S.vs = { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 };
+    S.name = keep.name; S.state = keep.state; S.cc = keep.cc; S.snd = keep.snd;
+    S.uid = keep.uid; S.tok = keep.tok; S.rtok = keep.rtok; S.exp = keep.exp;
+    ensureDaily(); shown = 0; comboCount = 0; updateComboMeter();
+    hero.src = C.LOOKS[0].img; $("splashHero").src = C.LOOKS[0].img;
+    $("sndBtn").textContent = S.snd ? "🔊" : "🔇";
+    save(); hidePause(); showScreen("home");
+    renderList(); renderHud(); renderBusiness(); renderMissions(); renderDashboard(); updateMiniStatus();
+    toast("🔄 Game restart ho gaya. Nayi shuruaat!");
+    sheruSay("Nayi shuruaat! Chai thele se phir upar jayenge! ☕", true);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && vsActive()) showPause("hidden");
+  });
+
+  /* ----- Chai Order VS ----- */
+  var VS_OPPONENTS = [
+    { id: "chotu", name: "Chotu Billa", emoji: "🐱", chance: 35, diff: "Easy", target: [2200, 3200], reward: 120 },
+    { id: "munshi", name: "Munshi Ji", emoji: "🧑‍💼", chance: 30, diff: "Medium", target: [3400, 4600], reward: 180 },
+    { id: "bhagad", name: "Bhagad Billa", emoji: "🐈‍⬛", chance: 20, diff: "Hard", target: [4800, 6200], reward: 260 },
+    { id: "seth", name: "Seth Sona", emoji: "🤑", chance: 10, diff: "Very Hard", target: [6400, 8000], reward: 380 },
+    { id: "tax", name: "Tax Uncle", emoji: "🕵️", chance: 5, diff: "MAX BOSS", target: [10500, 12000], reward: 800 }
+  ];
+  var VS_ITEMS = [
+    { id: "chai", name: "Chai", emoji: "☕" }, { id: "biscuit", name: "Biscuit", emoji: "🍪" },
+    { id: "samosa", name: "Samosa", emoji: "🥟" }, { id: "maggi", name: "Maggi", emoji: "🍜" },
+    { id: "cold", name: "Cold Drink", emoji: "🥤" }, { id: "cake", name: "Cake", emoji: "🍰" }
+  ];
+  var vsState = null, vsTickTimer = null, vsTimeouts = [], vsResultTimer = null;
+  function vsActive() { return !!vsState && !vsState.finished && $("vsGame").classList.contains("show"); }
+  function vsTimeout(fn, ms) {
+    var entry = { fn: fn, remaining: ms, deadline: NOW() + ms, id: null };
+    entry.id = setTimeout(function () {
+      var i = vsTimeouts.indexOf(entry); if (i >= 0) vsTimeouts.splice(i, 1);
+      fn();
+    }, ms);
+    vsTimeouts.push(entry); return entry;
+  }
+  function clearVsTimeouts() { vsTimeouts.forEach(function (e) { clearTimeout(e.id); }); vsTimeouts = []; }
+  function vsPause() {
+    if (!vsState || vsState.paused || vsState.finished) return;
+    vsState.paused = true; vsState.pausedAt = NOW();
+    vsTimeouts.forEach(function (e) { e.remaining = Math.max(0, e.deadline - NOW()); clearTimeout(e.id); });
+  }
+  function vsResume() {
+    if (!vsState || !vsState.paused) return;
+    var pausedFor = NOW() - vsState.pausedAt;
+    vsState.paused = false;
+    if (vsState.phase === "match") vsState.pauseTotal += pausedFor;
+    if (vsState.cardEndsAt) vsState.cardEndsAt += pausedFor;
+    vsTimeouts.forEach(function (e) {
+      e.deadline = NOW() + e.remaining;
+      e.id = setTimeout(function () {
+        var i = vsTimeouts.indexOf(e); if (i >= 0) vsTimeouts.splice(i, 1);
+        e.fn();
+      }, e.remaining);
+    });
+  }
+  function pickOpponent() {
+    var roll = Math.random() * 100, acc = 0;
+    for (var i = 0; i < VS_OPPONENTS.length; i++) { acc += VS_OPPONENTS[i].chance; if (roll < acc) return VS_OPPONENTS[i]; }
+    return VS_OPPONENTS[0];
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function openVs() {
+    ensureDaily();
+    if (open || raining) return;
+    if ((S.vs.vsAt || 0) > NOW()) { toast("⚔️ Chai Order VS " + timeLeftText(S.vs.vsAt - NOW())); return; }
+    clearVsTimeouts(); clearInterval(vsResultTimer);
+    /* Mystery cards: the card the player taps becomes the weighted-random
+       opponent (Chotu 35 / Munshi 30 / Bhagad 20 / Seth 10 / Tax Uncle 5).
+       The other two cards reveal distinct non-selected opponents. */
+    var cards = [null, null, null];
+    var opp = null;
+    vsState = { phase: "cards", opponent: opp, cards: cards, selectedIdx: -1, paused: false, pausedAt: 0, pauseTotal: 0,
+      playerScore: 0, botScore: 0, botTarget: 0, nextBotAt: 0, order: [], orderIdx: 0, orderNo: 0, ordersDone: 0,
+      mistakes: 0, streak: 0, bestCombo: 0, vip: false, patience: 8, deadline: 0, lastLead: 0, lastLeadAt: 0,
+      cardEndsAt: NOW() + 7000, finished: false, dialogue: "" };
+    $("vsGame").classList.add("show");
+    renderVsCards(false);
+    vsTimeout(function () { if (vsState && vsState.phase === "cards") chooseVsCard(Math.floor(Math.random() * 3)); }, 7000);
+    startVsTicker();
+  }
+  function renderVsCards(revealed) {
+    var st = vsState; if (!st) return;
+    $("vsSub").textContent = revealed ? "Match taiyaar hai!" : "Ek card choose karo — opponent random hoga!";
+    var banner = revealed
+      ? '<div class="vsBanner">YOUR MATCH WITH<b>' + st.opponent.emoji + " " + esc(st.opponent.name) + '</b>' + esc(st.opponent.diff) + (st.opponent.id === "tax" ? " · Perfect khelo, ek bhi galti nahi!" : "") + '</div>'
+      : '<div class="vsBanner">🃏 Ek card choose karo<b>Kaun aayega?</b><span id="vsCardTimer">7</span> second me auto choose hoga</div>';
+    $("vsContent").innerHTML = banner + '<div class="vsCards">' + st.cards.map(function (o, i) {
+      if (!revealed) return '<button class="vsCard" data-vs-card="' + i + '" aria-label="Card ' + (i + 1) + '"><span class="cardBack">🦁</span><span class="cardHint">TAP KARO</span></button>';
+      return '<div class="vsCard open' + (i === st.selectedIdx ? " selected" : " dim") + '"><span class="oppEmoji">' + o.emoji + '</span><span class="oppName">' + esc(o.name) + '</span><span class="oppDiff">' + esc(o.diff) + '</span></div>';
+    }).join("") + '</div>';
+    if (!revealed) [].forEach.call($("vsContent").querySelectorAll("[data-vs-card]"), function (b) {
+      b.onclick = function () { chooseVsCard(+b.dataset.vsCard); };
+    });
+  }
+  function chooseVsCard(i) {
+    var st = vsState; if (!st || st.phase !== "cards" || st.paused) return;
+    clearVsTimeouts();
+    st.phase = "reveal"; st.selectedIdx = i;
+    st.opponent = pickOpponent();
+    var others = shuffle(VS_OPPONENTS.filter(function (o) { return o.id !== st.opponent.id; }).slice()).slice(0, 2);
+    st.cards = [null, null, null]; st.cards[i] = st.opponent;
+    var oi = 0;
+    for (var ci = 0; ci < 3; ci++) if (!st.cards[ci]) st.cards[ci] = others[oi++];
+    renderVsCards(true);
+    beep(880, .14, "triangle", .07);
+    if (st.opponent.id === "tax") { if (navigator.vibrate) try { navigator.vibrate([80, 60, 120]); } catch (e) {} toast("🕵️ TAX UNCLE aa gaya! Perfect khelna padega!"); }
+    vsTimeout(function () { countdownVs(3); }, 1700);
+  }
+  function countdownVs(n) {
+    var st = vsState; if (!st) return;
+    st.phase = "countdown";
+    $("vsSub").textContent = "70 second · " + st.opponent.name + " ke against full zor lagao!";
+    $("vsContent").innerHTML = '<div class="vsCount">' + (n > 0 ? n : "GO!") + '</div>';
+    beep(n > 0 ? 620 : 1180, .14, "triangle", .07);
+    vsTimeout(function () { if (n > 0) countdownVs(n - 1); else startVsMatch(); }, n > 0 ? 600 : 450);
+  }
+  function vsElapsed() {
+    var st = vsState; if (!st || !st.startAt) return 0;
+    var end = st.paused ? st.pausedAt : NOW();
+    return Math.max(0, (end - st.startAt - st.pauseTotal) / 1000);
+  }
+  function vsPhaseInfo(el) {
+    if (el < 20) return { min: 2, max: 3, patience: 8, frenzy: false };
+    if (el < 50) return { min: 3, max: 3, patience: 6, frenzy: false };
+    if (el < 60) return { min: 3, max: 4, patience: 5, frenzy: false };
+    return { min: 3, max: 4, patience: 5, frenzy: true };
+  }
+  function startVsMatch() {
+    var st = vsState; if (!st) return;
+    st.phase = "match"; st.startAt = NOW(); st.pauseTotal = 0;
+    st.botTarget = Math.round(st.opponent.target[0] + Math.random() * (st.opponent.target[1] - st.opponent.target[0]));
+    st.nextBotAt = 0.8;
+    newVsOrder(0);
+    renderVsMatch();
+    startVsTicker();
+  }
+  function newVsOrder(el) {
+    var st = vsState, info = vsPhaseInfo(el);
+    var len = info.min + Math.floor(Math.random() * (info.max - info.min + 1));
+    st.order = [];
+    for (var i = 0; i < len; i++) st.order.push(VS_ITEMS[Math.floor(Math.random() * VS_ITEMS.length)]);
+    st.orderIdx = 0; st.orderNo++;
+    st.patience = info.patience; st.deadline = el + info.patience;
+    st.vip = st.ordersDone >= 2 && Math.random() < 0.15;
+    st.customer = pickLine(["🧑", "👩", "👴", "🧕", "👳", "👧"]);
+  }
+  function vsPointMult(el) { return (vsState.vip ? 2 : 1) * (el >= 60 ? 2 : 1); }
+  function renderVsMatch() {
+    var st = vsState; if (!st) return;
+    $("vsSub").textContent = "Order sahi sequence me tap karo!";
+    $("vsContent").innerHTML =
+      '<div class="vsScore"><div class="vsSide" id="vsMeSide"><div class="who">🦁 ' + esc(S.name || "TUM") + '</div><div class="pts" id="vsMyScore">0</div></div>' +
+      '<div class="vsMid"><span>VS</span><span class="timer" id="vsTimer">70</span></div>' +
+      '<div class="vsSide bot" id="vsBotSide"><div class="who">' + st.opponent.emoji + " " + esc(st.opponent.name) + '</div><div class="pts" id="vsBotScore">0</div></div></div>' +
+      '<div class="tug"><i id="vsTug"></i></div>' +
+      '<div id="vsDialogue">' + esc(st.dialogue || "Match shuru! Pehla order jaldi complete karo!") + '</div>' +
+      '<div class="orderBox' + (st.vip ? " vip" : "") + '" id="vsOrderBox"><div class="customerLine">' + st.customer + " Customer order" + (st.vip ? " · ⭐ VIP DOUBLE POINTS" : "") + '</div>' +
+      '<div class="orderChips" id="vsOrderChips"></div><div class="patience"><i id="vsPatience"></i></div></div>' +
+      '<div class="vsItems">' + VS_ITEMS.map(function (it) {
+        return '<button class="vsItem" data-vs-item="' + it.id + '"><span class="em">' + it.emoji + '</span>' + it.name + '</button>';
+      }).join("") + '</div>' +
+      '<div class="vsMeta"><span id="vsMetaOrders">Order 0</span><span id="vsMetaCombo">🔥 Combo 0</span><span id="vsMetaFrenzy"></span></div>';
+    [].forEach.call($("vsContent").querySelectorAll("[data-vs-item]"), function (b) {
+      b.onclick = function () { vsItemClick(b.dataset.vsItem); };
+    });
+    updateVsOrderChips(); updateVsHud(vsElapsed());
+  }
+  function updateVsOrderChips() {
+    var st = vsState, box = $("vsOrderChips"); if (!st || !box) return;
+    box.innerHTML = st.order.map(function (it, i) {
+      return '<span class="orderChip' + (i < st.orderIdx ? " done" : i === st.orderIdx ? " next" : "") + '">' + it.emoji + " " + it.name + '</span>';
+    }).join("");
+  }
+  function updateVsHud(el) {
+    var st = vsState; if (!st || st.phase !== "match") return;
+    if ($("vsMyScore")) $("vsMyScore").textContent = st.playerScore;
+    if ($("vsBotScore")) $("vsBotScore").textContent = Math.round(st.botScore);
+    if ($("vsTimer")) $("vsTimer").textContent = Math.max(0, Math.ceil(70 - el));
+    var total = st.playerScore + st.botScore;
+    if ($("vsTug")) $("vsTug").style.width = (total ? st.playerScore / total * 100 : 50) + "%";
+    if ($("vsMeSide")) $("vsMeSide").classList.toggle("leading", st.playerScore > st.botScore);
+    if ($("vsBotSide")) $("vsBotSide").classList.toggle("leading", st.botScore > st.playerScore);
+    if ($("vsPatience")) $("vsPatience").style.width = Math.max(0, Math.min(100, (st.deadline - el) / st.patience * 100)) + "%";
+    if ($("vsMetaOrders")) $("vsMetaOrders").textContent = "✅ Order " + st.ordersDone;
+    if ($("vsMetaCombo")) $("vsMetaCombo").textContent = "🔥 Combo " + st.streak;
+    if ($("vsMetaFrenzy")) { $("vsMetaFrenzy").textContent = el >= 60 ? "⚡ FRENZY x2" : ""; $("vsMetaFrenzy").className = el >= 60 ? "frenzyTag" : ""; }
+  }
+  function vsSay(text) {
+    var st = vsState; if (!st) return;
+    st.dialogue = text;
+    if ($("vsDialogue")) $("vsDialogue").textContent = text;
+  }
+  function checkVsLead(el) {
+    var st = vsState; if (!st || el < 3) return;
+    var lead = st.playerScore > st.botScore ? 1 : st.botScore > st.playerScore ? -1 : 0;
+    if (lead !== 0 && lead !== st.lastLead && NOW() - st.lastLeadAt > 5000) {
+      st.lastLeadAt = NOW();
+      vsSay(lead > 0 ? pickLine(["Sheru aage nikal gaya! 🔥", "Kya baat hai! Lead tumhari hai!", st.opponent.name + " peeche reh gaya!"])
+                     : pickLine([st.opponent.name + " aage nikal gaya!", "Arre! Bot tez ho gaya hai!", "Jaldi karo, lead ja rahi hai!"]));
+    }
+    if (lead !== 0) st.lastLead = lead;
+  }
+  function vsItemClick(id) {
+    var st = vsState;
+    if (!st || st.phase !== "match" || st.paused || st.finished || pauseOpen) return;
+    var el = vsElapsed(), want = st.order[st.orderIdx];
+    if (want && want.id === id) {
+      st.playerScore += 30 * vsPointMult(el);
+      st.orderIdx++; beep(760 + st.orderIdx * 90, .06, "triangle", .045);
+      if (st.orderIdx >= st.order.length) {
+        st.streak++; st.bestCombo = Math.max(st.bestCombo, st.streak); st.ordersDone++;
+        var bonus = Math.round((80 + Math.max(0, st.deadline - el) * 6 + Math.min(80, st.streak * 10)) * vsPointMult(el));
+        st.playerScore += bonus;
+        if (st.vip) vsSay("⭐ VIP order complete! Double points mile!");
+        else if (st.streak > 0 && st.streak % 5 === 0) vsSay("🔥 " + st.streak + " order combo! Rukna mat!");
+        chime();
+        newVsOrder(el); renderVsMatch();
+      } else { updateVsOrderChips(); updateVsHud(el); }
+    } else {
+      st.mistakes++; st.streak = 0; st.playerScore = Math.max(0, st.playerScore - 75);
+      beep(180, .16, "sawtooth", .05);
+      if (navigator.vibrate) try { navigator.vibrate(50); } catch (e) {}
+      var box = $("vsOrderBox");
+      if (box) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
+      vsSay(st.opponent.id === "tax" ? "🕵️ Tax Uncle: Ek galti! Ab mushkil hoga!" : pickLine(["Galat item! -75 points", "Arre dhyaan se! Combo toot gaya", st.opponent.name + " has raha hai! 😄"]));
+      updateVsHud(el);
+    }
+    checkVsLead(el);
+  }
+  function botStep(el) {
+    var st = vsState;
+    var remainingTime = Math.max(1, 70 - el);
+    var stepsLeft = Math.max(1, remainingTime / 1.0);
+    var inc = Math.max(0, st.botTarget - st.botScore) / stepsLeft * (0.45 + Math.random() * 1.2);
+    var r = Math.random();
+    if (r < 0.12) inc = 0;                       /* bot mistake: score rukta hai */
+    else if (r > 0.90) inc *= 1.9;               /* bot combo burst */
+    var diff = st.playerScore - st.botScore;
+    if (diff > 1000) inc *= st.opponent.id === "tax" ? 1.05 : 1.15;
+    else if (diff < -1000) inc *= st.opponent.id === "tax" ? 0.98 : 0.90;
+    if (el > 65) inc = Math.max(inc, Math.max(0, st.botTarget - st.botScore) / Math.max(1, (70 - el) / 0.8) * 0.8);
+    st.botScore = Math.min(st.botTarget * 1.02, st.botScore + inc);
+    st.nextBotAt = el + 0.7 + Math.random() * 0.6;
+  }
+  function startVsTicker() {
+    if (vsTickTimer) return;
+    vsTickTimer = setInterval(function () {
+      var st = vsState;
+      if (!st) { clearInterval(vsTickTimer); vsTickTimer = null; return; }
+      if (st.paused || pauseOpen) return;
+      if (st.phase === "cards") {
+        var left = Math.max(0, Math.ceil((st.cardEndsAt - NOW()) / 1000));
+        if ($("vsCardTimer")) $("vsCardTimer").textContent = left;
+        return;
+      }
+      if (st.phase !== "match") return;
+      var el = vsElapsed();
+      if (el >= st.nextBotAt) botStep(el);
+      if (el >= st.deadline && el < 70) {
+        st.mistakes++; st.streak = 0; st.playerScore = Math.max(0, st.playerScore - 75);
+        vsSay("⌛ Customer chala gaya! -75 points");
+        beep(220, .14, "sawtooth", .045);
+        newVsOrder(el); renderVsMatch();
+      }
+      if (el >= 60 && !st.frenzySaid) { st.frenzySaid = true; vsSay("⚡ LAST 10 SECOND! FRENZY TIME — double points!"); }
+      updateVsHud(el); checkVsLead(el);
+      if (el >= 70) finishVs();
+    }, 100);
+  }
+  function finishVs() {
+    var st = vsState; if (!st || st.finished) return;
+    st.finished = true; st.phase = "result";
+    clearVsTimeouts();
+    st.botScore = Math.round(st.botScore);
+    var won = st.playerScore > st.botScore, draw = st.playerScore === st.botScore;
+    ensureDaily();
+    if (won) { S.vs.wins++; if (st.opponent.id === "tax") S.vs.taxWins++; trackDaily("vsWins", 1); }
+    else if (draw) S.vs.draws++; else S.vs.losses++;
+    S.vs.best = Math.max(S.vs.best || 0, st.playerScore);
+    S.vs.vsAt = NOW() + 120000;
+    var margin = Math.abs(st.playerScore - st.botScore);
+    var reward = Math.max(300, baseIps() * st.opponent.reward);
+    if (won) reward *= 1 + Math.min(0.5, margin / 8000);
+    else if (draw) reward *= 0.5; else reward *= 0.25;
+    reward = Math.round(reward);
+    addCash(reward); save();
+    if (won) { chime(); confetti(); }
+    $("vsSub").textContent = "Match khatam!";
+    $("vsContent").innerHTML =
+      '<div class="vsResult"><div class="crownBig">' + (won ? "👑" : draw ? "🤝" : st.opponent.emoji) + '</div>' +
+      '<h2>' + (won ? "TUM JEET GAYE!" : draw ? "MATCH DRAW!" : esc(st.opponent.name) + " JEET GAYA") + '</h2>' +
+      '<div class="finalScore">🦁 ' + st.playerScore + " ⚔️ " + st.botScore + " " + st.opponent.emoji + '</div>' +
+      '<div class="stats">✅ Orders complete: ' + st.ordersDone + " · ❌ Mistakes: " + st.mistakes + "<br>🔥 Best combo: " + st.bestCombo + " · Best score: " + S.vs.best +
+      (won && st.opponent.id === "tax" ? "<br>🏅 TAX UNCLE BADGE MILA! Perfect game!" : "") + '</div>' +
+      '<div class="reward">+' + fmt(reward) + '</div>' +
+      '<div class="vsResultBtns"><button class="goldBtn" id="vsRematch">🔄 REMATCH</button><button class="greenBtn" id="vsToMission">🎯 MISSION</button></div>' +
+      '<div class="dashNote" id="vsCooldownNote"></div></div>';
+    function updRematch() {
+      var wait = (S.vs.vsAt || 0) - NOW(), btn = $("vsRematch"), note = $("vsCooldownNote");
+      if (!btn) { clearInterval(vsResultTimer); return; }
+      btn.disabled = wait > 0;
+      btn.textContent = wait > 0 ? "⏳ " + Math.ceil(wait / 1000) + "s" : "🔄 REMATCH";
+      if (note) note.textContent = wait > 0 ? "Agla VS match " + timeLeftText(wait).replace("Ready in ", "") + " me ready hoga" : "Rematch ready hai!";
+      if (wait <= 0) clearInterval(vsResultTimer);
+    }
+    $("vsRematch").onclick = function () {
+      if ((S.vs.vsAt || 0) > NOW()) { toast("⚔️ VS " + timeLeftText(S.vs.vsAt - NOW())); return; }
+      clearInterval(vsResultTimer); vsState = null; openVs();
+    };
+    $("vsToMission").onclick = function () { closeVs(false); showScreen("mission"); };
+    updRematch();
+    clearInterval(vsResultTimer); vsResultTimer = setInterval(updRematch, 1000);
+    renderHud(); updateMiniStatus();
+    if (currentScreen === "mission") renderMissions();
+  }
+  function closeVs(forfeitLoss) {
+    var st = vsState;
+    clearVsTimeouts(); clearInterval(vsResultTimer); vsResultTimer = null;
+    clearInterval(vsTickTimer); vsTickTimer = null;
+    if (st && forfeitLoss && st.phase === "match" && !st.finished) {
+      ensureDaily();
+      S.vs.losses++; S.vs.best = Math.max(S.vs.best || 0, st.playerScore); S.vs.vsAt = NOW() + 120000; save();
+      toast("⚔️ Match chhod diya — haar count ho gayi");
+    }
+    vsState = null;
+    $("vsGame").classList.remove("show");
+    updateMiniStatus();
+    if (currentScreen === "mission") renderMissions();
+  }
+  $("vsClose").onclick = function () {
+    var wasMatch = vsState && vsState.phase === "match" && !vsState.finished;
+    closeVs(wasMatch);
+    showScreen("mission");
+  };
+
+
   ensureDaily(); renderBusiness(); renderMissions(); renderDashboard(); updateMiniStatus();
   if (!LB) $("rankTxt").textContent = "#1";
   setInterval(function () {
@@ -1193,7 +1814,7 @@ var CONFIG = {
     else if (gap > 0) addCash(ips() * gap);
   });
   window.addEventListener("pagehide", save);
-  if (location.hash === "#dev") window.__dev = { S: S, rain: startRain, raid: raid, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt };
+  if (location.hash === "#dev") window.__dev = { S: S, rain: startRain, raid: raid, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, renderLocalRanking: renderLocalRanking, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs };
   renderList(); renderHud(); save(); requestAnimationFrame(loop);
 })();
 
