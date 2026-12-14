@@ -1259,22 +1259,19 @@ var CONFIG = {
   function adFrameFilled(f) {
     try {
       var d = f.contentDocument; if (!d || !d.body) return false;
-      var els = d.body.querySelectorAll("iframe,img,a");
-      for (var i = 0; i < els.length; i++) {
-        var e = els[i], src = e.getAttribute("src") || e.getAttribute("href") || "";
-        if (src && src !== "about:blank" && src.indexOf("bauval.org") < 0) return true;
-      }
+      if (d.body.querySelector("iframe,img")) return true;
     } catch (e) {}
     return false;
   }
   function watchAdFrame(f, box, display) {
     var tries = 0;
     box.style.display = display;
-    box.classList.add("adPending");
+    box.classList.remove("adPending");
     var timer = setInterval(function () {
       tries++;
       if (adFrameFilled(f)) { box.classList.remove("adPending"); clearInterval(timer); }
-      else if (tries >= 60) clearInterval(timer); /* 30s tak no-fill = blank box/strip hidden rahegi */
+      else if (tries === 24) box.classList.add("adPending"); /* 12s visible loading, fir no-fill par collapse */
+      else if (tries >= 60) clearInterval(timer);
     }, 500);
   }
   function bannerFrame(code, w, h) {
