@@ -544,7 +544,7 @@ html,body{scrollbar-width:none}
         <p id="cooldownText">Game dobara khelne ke liye timer chal raha hai.</p>
         <div class="cooldownBtns">
           <button class="mbtn grey" id="cooldownWaitBtn">⏳ Wait karo</button>
-          <button class="mbtn ad" id="cooldownAdBtn" data-ad-slot="cooldown-rewarded">📺 Watch Ad · 5 sec</button>
+          <button class="mbtn ad" id="cooldownAdBtn" data-ad-slot="cooldown-rewarded">💬 Share 1 person to unlock</button>
         </div>
       </div>
       <div id="rewardedAdPanel" style="display:none">
@@ -861,6 +861,11 @@ var CONFIG = {
     cooldownOverlayOpen = false;
     $("cooldownOverlay").classList.remove("show");
   }
+  var GAME_SHARE_URL = "https://playutsav.blogspot.com/2026/12/sheru-bhai-billionaire-game.html";
+  function openWhatsAppShare(extra) {
+    var text = "🦁 Sheru Bhai Billionaire Game khelo!\nTap karke chai thele se billionaire bano, business badhao, mini-games khelo aur All India ranking me apna naam lao." + (extra ? "\n" + extra : "") + "\n\n▶️ Play free: " + GAME_SHARE_URL;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
   function showCooldownChoice(kind, title, startFn) {
     if (cooldownOverlayOpen || rewardedAdRunning) return;
     if (cooldownUntil(kind) <= NOW()) { startFn(); return; }
@@ -868,7 +873,7 @@ var CONFIG = {
     $("cooldownChoicePanel").style.display = "block";
     $("rewardedAdPanel").style.display = "none";
     $("cooldownTitle").textContent = "⏳ " + title;
-    $("cooldownText").textContent = "Dobara khelne ke liye 2:30 ka timer hai. Wait karo, ya chhota 5 sec ad dekhkar abhi unlock karo.";
+    $("cooldownText").textContent = "Dobara khelne ke liye 2:30 ka timer hai. Wait karo, ya WhatsApp par 1 dost ko game share karke abhi unlock karo.";
     $("cooldownOverlay").classList.add("show");
     function refreshChoice() {
       var left = cooldownUntil(kind) - NOW(), waitBtn = $("cooldownWaitBtn"), adBtn = $("cooldownAdBtn");
@@ -878,7 +883,7 @@ var CONFIG = {
         if (typeof updateMiniStatus === "function") updateMiniStatus();
       } else {
         waitBtn.textContent = "⏳ Wait karo · " + formatWait(left) + " bacha hai";
-        adBtn.disabled = false; adBtn.textContent = "📺 Watch Ad · 5 sec";
+        adBtn.disabled = false; adBtn.textContent = "💬 Share 1 person to unlock";
       }
     }
     refreshChoice();
@@ -891,11 +896,11 @@ var CONFIG = {
     };
     $("cooldownAdBtn").onclick = function () {
       if (cooldownUntil(kind) <= NOW()) { closeCooldownOverlay(); startFn(); return; }
-      showRewardedAdPlaceholder(kind, title, function () {
-        clearCooldown(kind);
-        toast("✅ " + title + " unlock ho gaya!");
-        startFn();
-      });
+      openWhatsAppShare("Maine " + title + " dobara khelne ke liye tumhe challenge bheja hai!");
+      clearCooldown(kind);
+      closeCooldownOverlay();
+      if (typeof updateMiniStatus === "function") updateMiniStatus();
+      toast("✅ " + title + " unlock ho gaya! WhatsApp se wapas aakar Play karo.");
     };
   }
   /*
@@ -1463,7 +1468,9 @@ var CONFIG = {
       '<div class="statBox"><small>VS Best Score</small><b class="gold">' + (S.vs.best || 0) + '</b></div>' +
       '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
       '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
-      '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>';
+       '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>' +
+      '<div class="dashCard"><button class="greenBtn" id="dashShareBtn" style="width:100%;padding:14px;font-size:17px">💬 WhatsApp par dost ko challenge bhejo</button><div class="dashNote">Apni kamai aur ranking ke saath game share karo.</div></div>';
+    $("dashShareBtn").onclick = function () { openWhatsAppShare("Meri total kamai " + fmt(S.earned) + " hai. Kya tum mujhe ranking me hara sakte ho?"); };
     $("saveDashName").onclick = function () {
       var v = $("dashName").value.replace(/[<>&"'\/\\]/g, "").trim().slice(0, 14);
       if (!v) { toast("Pehle naam likho"); return; }
