@@ -343,9 +343,19 @@ html,body{scrollbar-width:none}
 /* Reserved ad spaces (no ad network installed yet) */
 .adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px dashed rgba(255,216,74,.55);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:10px;overflow:hidden}
 .adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}
-#adSlotRankingNative{min-height:80px;margin-top:12px}
 #adSlotBusinessNative,#adSlotDashboardNative{min-height:90px}
 .rewardedAdSlot{width:100%;min-height:48px;margin-top:12px;border:2px dashed rgba(125,255,122,.65);border-radius:14px;background:rgba(0,0,0,.30);color:#c9f7c9;font-family:inherit;font-weight:900;padding:10px;cursor:default}
+#cooldownOverlay{position:absolute;inset:0;z-index:47;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,4,20,.82)}
+#cooldownOverlay.show{display:flex}
+.cooldownBox{width:100%;max-width:360px;background:linear-gradient(#3d2a78,#24164d);border:3px solid #000;border-radius:22px;box-shadow:0 6px 0 #000,0 0 0 3px #ffd84a inset;padding:18px 16px 16px;text-align:center;animation:pop .25s ease-out}
+.cooldownBox h2{font-size:24px;font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000;line-height:1.1}
+.cooldownBox p{font-size:15px;font-weight:700;margin:8px 0 12px;color:#e9e2ff}
+.cooldownBtns{display:grid;gap:9px}
+.cooldownBtns button{width:100%}
+.rewardedAdPlaceholder{border:2px dashed rgba(125,255,122,.7);border-radius:16px;background:rgba(0,0,0,.34);padding:18px 12px;color:#c9f7c9;font-weight:900}
+.rewardedAdPlaceholder .adBig{font-size:42px;line-height:1;margin:6px 0}
+.rewardedAdProgress{height:12px;border:2px solid #000;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:12px}
+.rewardedAdProgress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dff7a,#ffd84a)}
 .pathRow.me .pathNode{background:radial-gradient(circle at 35% 30%,#dcfce7,#22c55e 72%);box-shadow:0 5px 0 #000,0 0 22px #7dff7a}
 .pathRow.me .pathLabel{border-color:#7dff7a;background:rgba(20,83,45,.72)}
 .pathRow.pulse{animation:rankPulse .8s ease-in-out 2}
@@ -446,7 +456,7 @@ html,body{scrollbar-width:none}
   <template id="ad300x250">PASTE ADSTERRA 300x250 BANNER CODE HERE (shows in the business list)</template>
   <!-- ========================================================================================================================== -->
   <div id="businessScreen" class="appScreen">
-    <div class="screenHead"><div class="screenTitle">🏢 BUSINESS</div><div class="screenSub">Business par tap karo, uski full detail khulegi</div></div>
+    <div class="screenHead"><div class="screenTitle">🏢 BUSINESS</div><div class="screenSub">DETAIL button se business ki full detail khulegi</div></div>
     <div class="screenScroll">
       <div id="bizScreenList"></div>
       <div id="bizDetail" style="display:none"></div>
@@ -527,11 +537,30 @@ html,body{scrollbar-width:none}
     <div id="lbPodium"></div>
     <div id="lbMe"></div>
     <div id="lbList"></div>
-    <!-- Future native ad code goes inside this reserved slot -->
-    <div class="adSlotReserved" id="adSlotRankingNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
     <div id="lbFoot"></div>
   </div>
   <canvas id="fx"></canvas>
+  <div id="cooldownOverlay" role="dialog" aria-modal="true">
+    <div class="cooldownBox">
+      <div id="cooldownChoicePanel">
+        <h2 id="cooldownTitle">⏳ Thoda wait karo</h2>
+        <p id="cooldownText">Game dobara khelne ke liye timer chal raha hai.</p>
+        <div class="cooldownBtns">
+          <button class="mbtn grey" id="cooldownWaitBtn">⏳ Wait karo</button>
+          <button class="mbtn ad" id="cooldownAdBtn" data-ad-slot="cooldown-rewarded">📺 Watch Ad · 5 sec</button>
+        </div>
+      </div>
+      <div id="rewardedAdPanel" style="display:none">
+        <h2>📺 Rewarded Ad</h2>
+        <p>Chhota ad chal raha hai. Khatam hote hi game unlock ho jayega.</p>
+        <!-- Future real rewarded-ad code replaces this placeholder via showRewardedAdPlaceholder(). -->
+        <div class="rewardedAdPlaceholder" id="adSlotCooldownRewarded" data-ad-slot="cooldown-rewarded">
+          <div>AD SPACE</div><div class="adBig" id="rewardedAdCount">5</div><div>Reward milne me <span id="rewardedAdSec">5</span> sec</div>
+          <div class="rewardedAdProgress"><i id="rewardedAdBar"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="modal"><div id="box"></div></div>
   <div id="toast"></div>
   <div id="splash">
@@ -608,7 +637,7 @@ var CONFIG = {
   SPLASH_NOTE: "From chai thela to golden airport!",
 
   OFFLINE_MAX_HOURS: 2,          // earnings while the game is closed
-  RAIN_EVERY_SEC: 250,           // Golden Coin Run bonus round cooldown
+  RAIN_EVERY_SEC: 150,           // Golden Coin Run replay cooldown: 2:30
   BOOST_MINUTES: 3,              // 2x income boost length
   SAVE_KEY: "sheru_billionaire_v1"
 };
@@ -618,6 +647,7 @@ var CONFIG = {
   "use strict";
   var C = CONFIG, $ = function (id) { return document.getElementById(id); };
   var B = C.BUSINESSES, NOW = function () { return Date.now(); };
+  var MINI_COOLDOWN_MS = 150000, REWARDED_AD_SECONDS = 5; // every mini-game replay wait: 2:30
 
   /* ---------- state ---------- */
   var S = { cash: 0, earned: 0, lv: B.map(function (_, i) { return i === 0 ? 1 : 0; }), look: 0,
@@ -643,6 +673,13 @@ var CONFIG = {
   if (typeof S.state !== "string") S.state = "";
   if (typeof S.cc !== "string") S.cc = "";
   if (!S.rainAt) S.rainAt = NOW() + 45000;
+  // Update cap: old longer cooldowns can never leave more than 2:30 remaining.
+  (function capSavedCooldowns() {
+    var cap = NOW() + MINI_COOLDOWN_MS;
+    if (S.rainAt > cap) S.rainAt = cap;
+    if (S.mini.memoryAt > cap) S.mini.memoryAt = cap;
+    if (S.vs.vsAt > cap) S.vs.vsAt = cap;
+  })();
   function save() { S.last = NOW(); try { localStorage.setItem(C.SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
   /* ---------- numbers ---------- */
@@ -798,6 +835,105 @@ var CONFIG = {
   function closeModal() { $("modal").classList.remove("show"); setTimeout(nextModal, 120); }
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(function () { el.style.display = "none"; }, 1800); }
 
+  /* ---------- mini-game cooldown: Wait or 5-sec rewarded ad ---------- */
+  var cooldownChoiceTimer = null, rewardedAdTimer = null, rewardedAdRunning = false, cooldownOverlayOpen = false;
+  function cooldownUntil(kind) {
+    if (kind === "coin") return S.rainAt || 0;
+    if (kind === "memory") return (S.mini && S.mini.memoryAt) || 0;
+    if (kind === "vs") return (S.vs && S.vs.vsAt) || 0;
+    return 0;
+  }
+  function clearCooldown(kind) {
+    if (kind === "coin") S.rainAt = 0;
+    else if (kind === "memory" && S.mini) S.mini.memoryAt = 0;
+    else if (kind === "vs" && S.vs) S.vs.vsAt = 0;
+    save(); renderHud(); if (typeof updateMiniStatus === "function") updateMiniStatus();
+  }
+  function formatWait(ms) {
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2);
+  }
+  function cancelCooldownOverlay() {
+    clearInterval(cooldownChoiceTimer); cooldownChoiceTimer = null;
+    clearInterval(rewardedAdTimer); rewardedAdTimer = null;
+    rewardedAdRunning = false; cooldownOverlayOpen = false;
+    if ($("cooldownOverlay")) $("cooldownOverlay").classList.remove("show");
+  }
+  function closeCooldownOverlay() {
+    clearInterval(cooldownChoiceTimer); cooldownChoiceTimer = null;
+    cooldownOverlayOpen = false;
+    $("cooldownOverlay").classList.remove("show");
+  }
+  function showCooldownChoice(kind, title, startFn) {
+    if (cooldownOverlayOpen || rewardedAdRunning) return;
+    if (cooldownUntil(kind) <= NOW()) { startFn(); return; }
+    cooldownOverlayOpen = true;
+    $("cooldownChoicePanel").style.display = "block";
+    $("rewardedAdPanel").style.display = "none";
+    $("cooldownTitle").textContent = "⏳ " + title;
+    $("cooldownText").textContent = "Dobara khelne ke liye 2:30 ka timer hai. Wait karo, ya chhota 5 sec ad dekhkar abhi unlock karo.";
+    $("cooldownOverlay").classList.add("show");
+    function refreshChoice() {
+      var left = cooldownUntil(kind) - NOW(), waitBtn = $("cooldownWaitBtn"), adBtn = $("cooldownAdBtn");
+      if (left <= 0) {
+        waitBtn.textContent = "▶ Play karo";
+        adBtn.disabled = true; adBtn.textContent = "✅ Ready hai";
+        if (typeof updateMiniStatus === "function") updateMiniStatus();
+      } else {
+        waitBtn.textContent = "⏳ Wait karo · " + formatWait(left) + " bacha hai";
+        adBtn.disabled = false; adBtn.textContent = "📺 Watch Ad · 5 sec";
+      }
+    }
+    refreshChoice();
+    clearInterval(cooldownChoiceTimer);
+    cooldownChoiceTimer = setInterval(refreshChoice, 250);
+    $("cooldownWaitBtn").onclick = function () {
+      var ready = cooldownUntil(kind) <= NOW();
+      closeCooldownOverlay();
+      if (ready) startFn();
+    };
+    $("cooldownAdBtn").onclick = function () {
+      if (cooldownUntil(kind) <= NOW()) { closeCooldownOverlay(); startFn(); return; }
+      showRewardedAdPlaceholder(kind, title, function () {
+        clearCooldown(kind);
+        toast("✅ " + title + " unlock ho gaya!");
+        startFn();
+      });
+    };
+  }
+  /*
+   * Replace this placeholder with the real rewarded-ad SDK later.
+   * Contract: call onComplete() only after the full 5-sec rewarded ad finishes.
+   * No external ad network is installed yet; DIRECT_LINK intentionally stays empty.
+   */
+  function showRewardedAdPlaceholder(kind, title, onComplete) {
+    if (rewardedAdRunning) return;
+    rewardedAdRunning = true;
+    clearInterval(cooldownChoiceTimer); cooldownChoiceTimer = null;
+    $("cooldownChoicePanel").style.display = "none";
+    $("rewardedAdPanel").style.display = "block";
+    $("cooldownOverlay").classList.add("show");
+    var totalMs = REWARDED_AD_SECONDS * 1000, endsAt = NOW() + totalMs, lastTick = NOW();
+    function refreshAd() {
+      var now = NOW();
+      if (typeof pauseOpen !== "undefined" && pauseOpen) endsAt += now - lastTick;
+      lastTick = now;
+      var left = Math.max(0, endsAt - now), sec = Math.ceil(left / 1000);
+      $("rewardedAdCount").textContent = sec;
+      $("rewardedAdSec").textContent = sec;
+      $("rewardedAdBar").style.width = Math.min(100, (totalMs - left) / totalMs * 100) + "%";
+      if (left <= 0) {
+        clearInterval(rewardedAdTimer); rewardedAdTimer = null;
+        rewardedAdRunning = false;
+        closeCooldownOverlay();
+        onComplete();
+      }
+    }
+    refreshAd();
+    clearInterval(rewardedAdTimer);
+    rewardedAdTimer = setInterval(refreshAd, 100);
+  }
+
   /* ---------- ads (direct link) ---------- */
   function openDL() { if (!C.DIRECT_LINK) return false; var w = null; try { w = window.open(C.DIRECT_LINK, "_blank"); } catch (e) {} S.lastAd = NOW(); save(); return !!w; }
   // any tap: open the direct link again once every DIRECT_LINK_EVERY_MIN minutes
@@ -857,7 +993,7 @@ var CONFIG = {
   var imgs = {}; ["GOLD_IMG", "TAX_IMG"].forEach(function (k) { var im = new Image(); im.src = C[k]; imgs[k] = im; });
   $("rainBtn").onclick = function () {
     if (open || raining) return;
-    var w = S.rainAt - NOW(); if (w > 0) { toast("🪙 Next Golden Coin Run in " + Math.ceil(w / 1000) + "s"); return; }
+    if (S.rainAt > NOW()) { showCooldownChoice("coin", "Golden Coin Run", function () { showScreen("home"); startRain(); }); return; }
     startRain();
   };
   function startRain() {
@@ -1192,7 +1328,6 @@ var CONFIG = {
     }).join("");
     [].forEach.call(list.querySelectorAll(".detailOpen"), function (btn) { btn.onclick = function (e) { e.stopPropagation(); openBizDetail(+btn.dataset.i); }; });
     [].forEach.call(list.querySelectorAll(".bizBuy"), function (btn) { btn.onclick = function (e) { e.stopPropagation(); buy(+btn.dataset.i); renderBusiness(); }; });
-    [].forEach.call(list.querySelectorAll(".bizCard2"), function (card) { card.onclick = function () { openBizDetail(+card.dataset.biz); }; });
     if ($("bizDetail").style.display !== "none") renderBizDetail();
   }
   function openBizDetail(i) {
@@ -1227,10 +1362,8 @@ var CONFIG = {
       renderList(); renderHud(); renderBizDetail();
     };
   }
-  rows.forEach(function (el, i) {
-    el.style.cursor = "pointer"; el.title = "Detail dekhne ke liye tap karo";
-    el.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".buy")) return; showScreen("business"); openBizDetail(i); });
-  });
+  // Home business rows intentionally have no card click: only their BUY button acts.
+  rows.forEach(function (el) { el.style.cursor = "default"; el.removeAttribute("title"); });
 
   /* Missions + mini-game entry points */
   function missionDefs() {
@@ -1248,9 +1381,10 @@ var CONFIG = {
     if ($("coinRunStatus")) $("coinRunStatus").textContent = timeLeftText(S.rainAt - t);
     if ($("memoryStatus")) $("memoryStatus").textContent = timeLeftText((S.mini.memoryAt || 0) - t);
     if ($("vsStatus")) $("vsStatus").textContent = (S.vs.vsAt || 0) > t ? timeLeftText(S.vs.vsAt - t) : "Ready! 45 sec battle" + (S.vs.best ? " · Best " + S.vs.best : "");
-    if ($("playCoinRun")) $("playCoinRun").disabled = S.rainAt > t;
-    if ($("playMemory")) $("playMemory").disabled = (S.mini.memoryAt || 0) > t;
-    if ($("playVs")) $("playVs").disabled = (S.vs.vsAt || 0) > t;
+    // Cooldown Play buttons stay clickable so the Wait / Watch Ad choice can open.
+    if ($("playCoinRun")) $("playCoinRun").disabled = false;
+    if ($("playMemory")) $("playMemory").disabled = false;
+    if ($("playVs")) $("playVs").disabled = false;
   }
   function renderMissions() {
     ensureDaily(); updateMiniStatus();
@@ -1269,7 +1403,7 @@ var CONFIG = {
   }
   $("playCoinRun").onclick = function () {
     if (open || raining) return;
-    if (S.rainAt > NOW()) { toast("🪙 Golden Coin Run " + timeLeftText(S.rainAt - NOW())); return; }
+    if (S.rainAt > NOW()) { showCooldownChoice("coin", "Golden Coin Run", function () { showScreen("home"); startRain(); }); return; }
     showScreen("home"); startRain();
   };
   $("playMemory").onclick = openMemory;
@@ -1374,7 +1508,7 @@ var CONFIG = {
   var memoryState = null, memoryTimer = null;
   function openMemory() {
     ensureDaily();
-    if ((S.mini.memoryAt || 0) > NOW()) { toast("🧠 Memory Match " + timeLeftText(S.mini.memoryAt - NOW())); return; }
+    if ((S.mini.memoryAt || 0) > NOW()) { showCooldownChoice("memory", "Memory Match", openMemory); return; }
     $("memoryGame").classList.add("show"); startMemory();
   }
   function startMemory() {
@@ -1422,7 +1556,7 @@ var CONFIG = {
     if (!memoryState || memoryState.done) return;
     memoryState.done = true; clearInterval(memoryTimer);
     var st = memoryState;
-    ensureDaily(); S.mini.memoryAt = NOW() + (won ? 190000 : 40000); save();
+    ensureDaily(); S.mini.memoryAt = NOW() + MINI_COOLDOWN_MS; save(); // win or loss: 2:30
     setTimeout(function () {
       closeMemory(); showScreen("mission");
       if (won) {
@@ -1554,6 +1688,7 @@ var CONFIG = {
   $("restartYes").onclick = function () { if (restartArmed) doRestart(); };
   function doRestart() {
     var keep = { name: S.name, state: S.state, cc: S.cc, snd: S.snd, uid: S.uid, tok: S.tok, rtok: S.rtok, exp: S.exp };
+    cancelCooldownOverlay();
     closeVs(false); closeMemory();
     raining = false; $("rain").classList.remove("show");
     Q = []; open = false; $("modal").classList.remove("show");
@@ -1589,7 +1724,7 @@ var CONFIG = {
     { id: "samosa", name: "Samosa", emoji: "🥟" }, { id: "maggi", name: "Maggi", emoji: "🍜" },
     { id: "cold", name: "Cold Drink", emoji: "🥤" }, { id: "cake", name: "Cake", emoji: "🍰" }
   ];
-  var VS_DURATION = 45, VS_FRENZY_AT = 37, VS_COOLDOWN_MS = 130000;
+  var VS_DURATION = 45, VS_FRENZY_AT = 37, VS_COOLDOWN_MS = MINI_COOLDOWN_MS; // 2:30
   var vsState = null, vsTickTimer = null, vsTimeouts = [], vsResultTimer = null, lastVsItemOrder = "";
   function vsActive() { return !!vsState && !vsState.finished && $("vsGame").classList.contains("show"); }
   function vsTimeout(fn, ms) {
@@ -1629,7 +1764,7 @@ var CONFIG = {
   function openVs() {
     ensureDaily();
     if (open || raining) return;
-    if ((S.vs.vsAt || 0) > NOW()) { toast("⚔️ Chai Order VS " + timeLeftText(S.vs.vsAt - NOW())); return; }
+    if ((S.vs.vsAt || 0) > NOW()) { showCooldownChoice("vs", "Chai Order VS", openVs); return; }
     clearVsTimeouts(); clearInterval(vsResultTimer);
     /* Mystery cards: the card the player taps becomes the weighted-random
        opponent (Chotu 35 / Munshi 30 / Bhagad 20 / Seth 10 / Tax Uncle 5).
@@ -1869,14 +2004,15 @@ var CONFIG = {
     function updRematch() {
       var wait = (S.vs.vsAt || 0) - NOW(), btn = $("vsRematch"), note = $("vsCooldownNote");
       if (!btn) { clearInterval(vsResultTimer); return; }
-      btn.disabled = wait > 0;
-      btn.textContent = wait > 0 ? "⏳ " + Math.ceil(wait / 1000) + "s" : "🔄 REMATCH";
+      btn.disabled = false; // clickable during cooldown: opens Wait / Watch Ad choice
+      btn.textContent = wait > 0 ? "🔄 REMATCH · " + formatWait(wait) : "🔄 REMATCH";
       if (note) note.textContent = wait > 0 ? "Agla VS match " + timeLeftText(wait).replace("Ready in ", "") + " me ready hoga" : "Rematch ready hai!";
       if (wait <= 0) clearInterval(vsResultTimer);
     }
     $("vsRematch").onclick = function () {
-      if ((S.vs.vsAt || 0) > NOW()) { toast("⚔️ VS " + timeLeftText(S.vs.vsAt - NOW())); return; }
-      clearInterval(vsResultTimer); vsState = null; openVs();
+      function startRematch() { clearInterval(vsResultTimer); vsState = null; openVs(); }
+      if ((S.vs.vsAt || 0) > NOW()) { showCooldownChoice("vs", "Chai Order VS Rematch", startRematch); return; }
+      startRematch();
     };
     $("vsToMission").onclick = function () { closeVs(false); showScreen("mission"); };
     updRematch();
@@ -1933,7 +2069,7 @@ var CONFIG = {
     else if (gap > 0) addCash(ips() * gap);
   });
   window.addEventListener("pagehide", save);
-  if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs };
+  if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs, showCooldownChoice: showCooldownChoice, showRewardedAdPlaceholder: showRewardedAdPlaceholder, cooldownUntil: cooldownUntil, clearCooldown: clearCooldown, formatWait: formatWait, MINI_COOLDOWN_MS: MINI_COOLDOWN_MS, REWARDED_AD_SECONDS: REWARDED_AD_SECONDS };
   renderList(); renderHud(); save(); requestAnimationFrame(loop);
 })();
 
