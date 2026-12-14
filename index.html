@@ -341,7 +341,7 @@ html,body{scrollbar-width:none}
 .stateRow{display:flex;gap:8px;margin-top:8px}
 .stateRow select{flex:1;min-width:0;border:3px solid #000;border-radius:13px;padding:10px;font-size:15px;font-weight:900;font-family:inherit;outline:none;background:#fff;color:#24164d}
 /* In-game Native ad spaces (Adsterra, lazy-loaded) */
-.adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,216,74,.35);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:8px;overflow:hidden}.adSlotReserved>div{width:100%}
+.adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,216,74,.35);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:8px;overflow:hidden}.adSlotReserved>div{width:100%}.adSlotReserved iframe{width:100%;height:250px;border:0;display:block;background:transparent}
 .adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}
 #adSlotBusinessNative,#adSlotDashboardNative{min-height:90px}
 .rewardedAdSlot{width:100%;min-height:48px;margin-top:12px;border:2px dashed rgba(125,255,122,.65);border-radius:14px;background:rgba(0,0,0,.30);color:#c9f7c9;font-family:inherit;font-weight:900;padding:10px;cursor:default}
@@ -1306,8 +1306,7 @@ var CONFIG = {
   var nativeAdState = { slot: "", loadedAt: 0 };
   function loadNativeAd(slotId) {
     var slot = $(slotId); if (!slot) return;
-    var existing = slot.querySelector("#container-8a02d7a52c7d7fc9a4cb3f3d8b5b2efb");
-    if (existing && existing.children.length) return;
+    if (slot.querySelector("iframe")) return;
     var now = Date.now();
     if (nativeAdState.loadedAt && nativeAdState.slot !== slotId && now - nativeAdState.loadedAt < 45000) {
       slot.innerHTML = "<small>Sponsored</small>"; return;
@@ -1315,13 +1314,13 @@ var CONFIG = {
     ["adSlotBusinessNative", "adSlotMissionNative", "adSlotDashboardNative"].forEach(function (id) {
       if (id !== slotId && $(id)) $(id).innerHTML = "<small>Sponsored</small>";
     });
-    slot.innerHTML = '<small>Sponsored</small><div id="container-8a02d7a52c7d7fc9a4cb3f3d8b5b2efb"></div>';
-    var sc = document.createElement("script");
-    sc.async = true;
-    sc.setAttribute("fetchpriority", "high");
-    sc.setAttribute("data-cfasync", "false");
-    sc.src = "https://bauval.org/21/8a02d7a52c7d7fc9a4cb3f3d8b5b2efb";
-    slot.appendChild(sc);
+    slot.innerHTML = "<small>Sponsored</small>";
+    var frame = document.createElement("iframe");
+    frame.title = "Sponsored";
+    frame.loading = "lazy";
+    frame.setAttribute("scrolling", "no");
+    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;font-family:Arial,sans-serif}*{box-sizing:border-box}</style></head><body><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8a02d7a52c7d7fc9a4cb3f3d8b5b2efb"><\/script><div id="container-8a02d7a52c7d7fc9a4cb3f3d8b5b2efb"></div></body></html>';
+    slot.appendChild(frame);
     nativeAdState = { slot: slotId, loadedAt: now };
   }
   function showScreen(name) {
