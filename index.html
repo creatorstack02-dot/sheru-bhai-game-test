@@ -340,8 +340,8 @@ html,body{scrollbar-width:none}
 @keyframes rankPulse{50%{transform:scale(1.045);box-shadow:0 5px 0 #000,0 0 34px #7dff7a}}
 .stateRow{display:flex;gap:8px;margin-top:8px}
 .stateRow select{flex:1;min-width:0;border:3px solid #000;border-radius:13px;padding:10px;font-size:15px;font-weight:900;font-family:inherit;outline:none;background:#fff;color:#24164d}
-/* Reserved ad spaces (no ad network installed yet) */
-.adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px dashed rgba(255,216,74,.55);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:10px;overflow:hidden}
+/* In-game Native ad spaces (Adsterra, lazy-loaded) */
+.adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,216,74,.35);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:8px;overflow:hidden}.adSlotReserved>div{width:100%}
 .adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}
 #adSlotBusinessNative,#adSlotDashboardNative{min-height:90px}
 .rewardedAdSlot{width:100%;min-height:48px;margin-top:12px;border:2px dashed rgba(125,255,122,.65);border-radius:14px;background:rgba(0,0,0,.30);color:#c9f7c9;font-family:inherit;font-weight:900;padding:10px;cursor:default}
@@ -460,8 +460,7 @@ html,body{scrollbar-width:none}
     <div class="screenScroll">
       <div id="bizScreenList"></div>
       <div id="bizDetail" style="display:none"></div>
-      <!-- Future native ad code goes inside this reserved slot -->
-      <div class="adSlotReserved" id="adSlotBusinessNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
+      <div class="adSlotReserved" id="adSlotBusinessNative" aria-label="Sponsored"><small>Sponsored</small></div>
     </div>
   </div>
   <div id="missionScreen" class="appScreen">
@@ -483,8 +482,7 @@ html,body{scrollbar-width:none}
         <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">Card choose karo, random opponent se 45 sec ki order battle! Tax Uncle sabse bada boss hai.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
         <button class="playBtn2" id="playVs">PLAY</button>
       </div>
-      <!-- Future native ad code goes inside this reserved slot -->
-      <div class="adSlotReserved" id="adSlotMissionNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>
+      <div class="adSlotReserved" id="adSlotMissionNative" aria-label="Sponsored"><small>Sponsored</small></div>
       <div class="sectionLabel">📅 AAJ KE MISSION</div>
       <div id="dailyMissions"></div>
     </div>
@@ -1302,14 +1300,38 @@ var CONFIG = {
     if (ms <= 0) return "Ready! Play now";
     var s = Math.ceil(ms / 1000); return "Ready in " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
   }
+  /* Adsterra Native Banner for creatorstack02-dot.github.io.
+     One approved unit is lazy-loaded into the visible non-gameplay screen only.
+     A 45-second minimum gap prevents artificial reloads when switching screens. */
+  var nativeAdState = { slot: "", loadedAt: 0 };
+  function loadNativeAd(slotId) {
+    var slot = $(slotId); if (!slot) return;
+    var existing = slot.querySelector("#container-8a02d7a52c7d7fc9a4cb3f3d8b5b2efb");
+    if (existing && existing.children.length) return;
+    var now = Date.now();
+    if (nativeAdState.loadedAt && nativeAdState.slot !== slotId && now - nativeAdState.loadedAt < 45000) {
+      slot.innerHTML = "<small>Sponsored</small>"; return;
+    }
+    ["adSlotBusinessNative", "adSlotMissionNative", "adSlotDashboardNative"].forEach(function (id) {
+      if (id !== slotId && $(id)) $(id).innerHTML = "<small>Sponsored</small>";
+    });
+    slot.innerHTML = '<small>Sponsored</small><div id="container-8a02d7a52c7d7fc9a4cb3f3d8b5b2efb"></div>';
+    var sc = document.createElement("script");
+    sc.async = true;
+    sc.setAttribute("fetchpriority", "high");
+    sc.setAttribute("data-cfasync", "false");
+    sc.src = "https://bauval.org/21/8a02d7a52c7d7fc9a4cb3f3d8b5b2efb";
+    slot.appendChild(sc);
+    nativeAdState = { slot: slotId, loadedAt: now };
+  }
   function showScreen(name) {
     currentScreen = name;
     ["businessScreen", "missionScreen", "dashboardScreen"].forEach(function (id) { $(id).classList.remove("show"); });
     $("lbPanel").classList.remove("show");
     [].forEach.call(document.querySelectorAll(".navBtn"), function (b) { b.classList.toggle("active", b.dataset.screen === name); });
-    if (name === "business") { $("businessScreen").classList.add("show"); renderBusiness(); }
-    if (name === "mission") { $("missionScreen").classList.add("show"); renderMissions(); }
-    if (name === "dashboard") { $("dashboardScreen").classList.add("show"); renderDashboard(); }
+    if (name === "business") { $("businessScreen").classList.add("show"); renderBusiness(); loadNativeAd("adSlotBusinessNative"); }
+    if (name === "mission") { $("missionScreen").classList.add("show"); renderMissions(); loadNativeAd("adSlotMissionNative"); }
+    if (name === "dashboard") { $("dashboardScreen").classList.add("show"); renderDashboard(); loadNativeAd("adSlotDashboardNative"); }
     if (name === "ranking") openRanking();
     if (name === "home" && cheerOnHome) { cheerOnHome = false; setTimeout(sheruCheer, 250); }
   }
@@ -1436,7 +1458,7 @@ var CONFIG = {
       '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
       '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
       '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>' +
-      '<!-- Future native ad code goes inside this reserved slot --><div class="adSlotReserved" id="adSlotDashboardNative" aria-label="Reserved native ad space">AD SPACE<small>Native ad yahan aayega · abhi ads off hain</small></div>';
+      '<div class="adSlotReserved" id="adSlotDashboardNative" aria-label="Sponsored"><small>Sponsored</small></div>';
     $("saveDashName").onclick = function () {
       var v = $("dashName").value.replace(/[<>&"'\/\\]/g, "").trim().slice(0, 14);
       if (!v) { toast("Pehle naam likho"); return; }
