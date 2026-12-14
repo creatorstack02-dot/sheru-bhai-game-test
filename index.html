@@ -449,7 +449,6 @@ html,body{scrollbar-width:none}
   </div>
   <div id="listHead"><span>🏢 BUSINESSES</span><div id="multi"><button data-m="1" class="on">x1</button><button data-m="10">x10</button><button data-m="max">MAX</button></div></div>
   <div id="list"></div>
-  <div id="pbBar"></div>
   <!-- ================= AD BANNERS: paste each Adsterra banner code INSIDE its template (replace the PASTE line) ================= -->
   <template id="ad320x50"><script>atOptions={'key':'a35c7c35b7e3cc0d4e4dc1c24da4b1aa','format':'iframe','height':50,'width':320,'params':{}};</script><script src="https://bauval.org/a35c7c35b7e3cc0d4e4dc1c24da4b1aa/invoke.js"></script></template>
   <template id="ad468x60"><script>atOptions={'key':'7c2e1a5d07c53ba5e2ff6b9db8d1c9f5','format':'iframe','height':60,'width':468,'params':{}};</script><script src="https://bauval.org/7c2e1a5d07c53ba5e2ff6b9db8d1c9f5/invoke.js"></script></template>
@@ -1290,8 +1289,7 @@ var CONFIG = {
       var mw = $("pbMidWrap"); if (mw) mw.style.display = hasGadget("pb-mid") ? "block" : "none";
       return;
     }
-    var big = bannerCode("ad468x60"), small = bannerCode("ad320x50"), code = wide && big ? big : small || (wide ? big : "");
-    if (code) { var w = code === big ? 468 : 320, h = code === big ? 60 : 50; var bf = bannerFrame(code, w, h); bar.appendChild(bf); watchAdFrame(bf, bar, "block"); }
+    /* Home screen par ad nahi: bottom banner intentionally removed. */
     var mid = bannerCode("ad300x250");
     if (mid) { var card = document.createElement("div"); card.className = "pbCard"; card.innerHTML = '<div class="pbLbl">SPONSORED</div>'; card.appendChild(bannerFrame(mid, 300, 250));
       $("list").insertBefore(card, rows[3] || null); }
