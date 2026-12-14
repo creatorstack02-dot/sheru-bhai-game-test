@@ -342,7 +342,7 @@ html,body{scrollbar-width:none}
 .stateRow select{flex:1;min-width:0;border:3px solid #000;border-radius:13px;padding:10px;font-size:15px;font-weight:900;font-family:inherit;outline:none;background:#fff;color:#24164d}
 /* In-game Native ad spaces (Adsterra, lazy-loaded) */
 .adSlotReserved{width:100%;max-width:336px;min-height:96px;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,216,74,.35);border-radius:16px;background:rgba(0,0,0,.28);color:#c9b8ff;font-weight:900;text-align:center;padding:8px;overflow:hidden}.adSlotReserved>div{width:100%}.adSlotReserved iframe{width:300px;max-width:100%;height:250px;border:0;display:block;margin:0 auto;background:transparent}
-.adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}
+.adSlotReserved small{font-size:11px;font-weight:800;color:#9a90bd}.adPending{height:0!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 #adSlotBusinessNative,#adSlotDashboardNative{min-height:90px}
 .rewardedAdSlot{width:100%;min-height:48px;margin-top:12px;border:2px dashed rgba(125,255,122,.65);border-radius:14px;background:rgba(0,0,0,.30);color:#c9f7c9;font-family:inherit;font-weight:900;padding:10px;cursor:default}
 #cooldownOverlay{position:absolute;inset:0;z-index:47;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,4,20,.82)}
@@ -1259,20 +1259,21 @@ var CONFIG = {
   function adFrameFilled(f) {
     try {
       var d = f.contentDocument; if (!d || !d.body) return false;
-      var els = d.body.querySelectorAll("iframe,img");
+      var els = d.body.querySelectorAll("iframe,img,a");
       for (var i = 0; i < els.length; i++) {
-        var e = els[i], src = e.getAttribute("src") || "";
-        if (src && src !== "about:blank" && (e.offsetWidth > 20 || e.width > 20)) return true;
+        var e = els[i], src = e.getAttribute("src") || e.getAttribute("href") || "";
+        if (src && src !== "about:blank" && src.indexOf("bauval.org") < 0) return true;
       }
     } catch (e) {}
     return false;
   }
   function watchAdFrame(f, box, display) {
     var tries = 0;
-    box.style.display = "none";
+    box.style.display = display;
+    box.classList.add("adPending");
     var timer = setInterval(function () {
       tries++;
-      if (adFrameFilled(f)) { box.style.display = display; clearInterval(timer); }
+      if (adFrameFilled(f)) { box.classList.remove("adPending"); clearInterval(timer); }
       else if (tries >= 60) clearInterval(timer); /* 30s tak no-fill = blank box/strip hidden rahegi */
     }, 500);
   }
