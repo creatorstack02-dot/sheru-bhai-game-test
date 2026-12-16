@@ -420,6 +420,26 @@ html,body{scrollbar-width:none}
 .vsResultBtns button{padding:13px 5px;font-size:16px}
 @media (max-height:650px){.vsTitle{font-size:22px}.vsItem .em{font-size:27px}.vsItem{padding:7px 2px 6px}.orderBox{padding:7px}.vsSide .pts{font-size:21px}#vsDialogue{min-height:28px;font-size:13.5px;padding-top:4px}.vsItems{gap:7px;margin-top:8px}.pathRow{min-height:72px}}
 
+
+/* ===== 5 mini-games: 2-column Mission grid + Sheru Sena + Ilaka Kabza ===== */
+.gameGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.gameGrid .gameCard{flex-direction:column;align-items:stretch;text-align:center;margin-bottom:0;padding:11px 9px 10px;gap:6px}
+.gameGrid .gameIcon{width:52px;height:52px;flex:0 0 52px;margin:0 auto;font-size:30px}
+.gameGrid .gameName{font-size:15.5px}
+.gameGrid .gameDesc{font-size:11.5px;min-height:28px}
+.gameGrid .gameStatus{font-size:11px;min-height:14px}
+.gameGrid .playBtn2{width:100%;margin-top:auto;padding:9px 4px}
+.gameGrid .gameCard.wide{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+@media (max-width:360px){.gameGrid{gap:8px}.gameGrid .gameName{font-size:14px}.gameGrid .gameDesc{font-size:11px}}
+#senaGame,#kabzaGame{position:absolute;inset:0;z-index:31;display:none;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#5a37c4 0,#2b1a57 45%,#120b26 82%);overflow:hidden}
+#senaGame.show,#kabzaGame.show{display:flex}
+.miniHead{display:flex;align-items:center;gap:8px}
+.miniTitle{flex:1;text-align:center;font-size:25px;font-weight:900;color:#ffd84a;text-shadow:0 3px 0 #000;line-height:1}
+.miniStats{display:flex;justify-content:space-between;gap:7px;margin:10px 0 8px;font-weight:900;font-size:13px}
+.miniStats span{background:rgba(0,0,0,.42);border:2px solid rgba(255,216,74,.55);border-radius:12px;padding:6px 9px;white-space:nowrap}
+.miniCanvasWrap{flex:1;min-height:0;border:3px solid #000;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #000;background:#1b1038;touch-action:none}
+.miniCanvasWrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.miniHelp{text-align:center;font-weight:900;color:#e9e2ff;text-shadow:0 2px 0 #000;margin-top:9px;font-size:13px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -444,7 +464,7 @@ html,body{scrollbar-width:none}
   </div>
   <div id="actions">
     <button class="act" id="rainBtn">🪙 GOLDEN COIN RUN<small id="rainSub">Ready!</small></button>
-    <button class="act" id="gamesBtn">🎮 GAMES<small>3 mini-games</small></button>
+    <button class="act" id="gamesBtn">🎮 GAMES<small>5 mini-games</small></button>
     <!-- Home rewarded-ad space: optional boost only, no forced banner on tap area --><button class="act" id="boostBtn" data-ad-slot="home-rewarded-boost">⚡ 2x INCOME<small id="boostSub">for 3 min</small></button>
   </div>
   <div id="listHead"><span>🏢 BUSINESSES</span><div id="multi"><button data-m="1" class="on">x1</button><button data-m="10">x10</button><button data-m="max">MAX</button></div></div>
@@ -465,21 +485,33 @@ html,body{scrollbar-width:none}
   <div id="missionScreen" class="appScreen">
     <div class="screenHead"><div class="screenTitle">🎯 MISSION</div><div class="screenSub">Mini-games khelo, daily mission complete karo, ₹ kamao</div></div>
     <div class="screenScroll">
-      <div class="sectionLabel">🎮 MINI-GAMES</div>
+      <div class="sectionLabel">🎮 MINI-GAMES (5)</div>
+      <div class="gameGrid">
       <div class="gameCard">
         <div class="gameIcon">🪙</div>
-        <div class="gameInfo"><div class="gameName">Golden Coin Run</div><div class="gameDesc">Sheru ko drag karo, gold coin aur ₹ pakdo, TAX file se bacho.</div><div class="gameStatus" id="coinRunStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Golden Coin Run</div><div class="gameDesc">Sheru ko drag karo, gold coin pakdo, TAX file se bacho.</div><div class="gameStatus" id="coinRunStatus">Ready!</div></div>
         <button class="playBtn2" id="playCoinRun">PLAY</button>
       </div>
       <div class="gameCard">
         <div class="gameIcon">🧠</div>
-        <div class="gameInfo"><div class="gameName">Sheru Memory Match</div><div class="gameDesc">New game! Same business cards ke 6 pair milao.</div><div class="gameStatus" id="memoryStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Memory Match</div><div class="gameDesc">Same business cards ke 6 pair milao.</div><div class="gameStatus" id="memoryStatus">Ready!</div></div>
         <button class="playBtn2" id="playMemory">PLAY</button>
       </div>
       <div class="gameCard">
         <div class="gameIcon">⚔️</div>
-        <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">Card choose karo, random opponent se 45 sec ki order battle! Tax Uncle sabse bada boss hai.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Chai Order VS</div><div class="gameDesc">45 sec ki order battle! Tax Uncle sabse bada boss.</div><div class="gameStatus" id="vsStatus">Ready!</div></div>
         <button class="playBtn2" id="playVs">PLAY</button>
+      </div>
+      <div class="gameCard">
+        <div class="gameIcon">🪖</div>
+        <div class="gameInfo"><div class="gameName">Sheru Sena</div><div class="gameDesc">NEW! Toop ghumao, x2/x3 gate se sena badhao, Tax Uncle ka kila todo.</div><div class="gameStatus" id="senaStatus">Ready!</div></div>
+        <button class="playBtn2" id="playSena">PLAY</button>
+      </div>
+      <div class="gameCard wide">
+        <div class="gameIcon">🎨</div>
+        <div class="gameInfo"><div class="gameName">Ilaka Kabza</div><div class="gameDesc">NEW! Lakeer band karke ilaka kabza karo, dusro ki lakeer kaato!</div><div class="gameStatus" id="kabzaStatus">Ready!</div></div>
+        <button class="playBtn2" id="playKabza">PLAY</button>
+      </div>
       </div>
       <div class="adSlotReserved" id="adSlotMissionNative" aria-label="Sponsored"><small>Sponsored</small></div>
       <div class="sectionLabel">📅 AAJ KE MISSION</div>
@@ -500,6 +532,18 @@ html,body{scrollbar-width:none}
     <div class="vsHead"><div style="width:34px"></div><div class="vsTitle">☕ CHAI ORDER VS</div><button class="iconBtn" id="vsClose" aria-label="Close VS">✕</button></div>
     <div class="vsSub" id="vsSub">Ek card choose karo — opponent random hoga!</div>
     <div id="vsContent"></div>
+  </div>
+  <div id="senaGame">
+    <div class="miniHead"><div style="width:34px"></div><div class="miniTitle">🪖 SHERU SENA</div><button class="iconBtn" id="senaClose" aria-label="Close Sena">✕</button></div>
+    <div class="miniStats"><span id="senaLevel">Level 1</span><span id="senaArmy">🪖 Sena 10</span><span id="senaTime">⏱ 45</span></div>
+    <div class="miniCanvasWrap"><canvas id="senaCv"></canvas></div>
+    <div class="miniHelp">Ungli se toop left-right ghumao. Achha gate (x2, x3, +) chuno, bura gate (-, ÷2) se bacho!</div>
+  </div>
+  <div id="kabzaGame">
+    <div class="miniHead"><div style="width:34px"></div><div class="miniTitle">🎨 ILAKA KABZA</div><button class="iconBtn" id="kabzaClose" aria-label="Close Kabza">✕</button></div>
+    <div class="miniStats"><span id="kabzaPct">Ilaka 0%</span><span id="kabzaRank">Rank #?</span><span id="kabzaTime">⏱ 60</span></div>
+    <div class="miniCanvasWrap"><canvas id="kabzaCv"></canvas></div>
+    <div class="miniHelp">Drag karke Sheru ghumao. Apne ilake se bahar lakeer banti hai — loop band karo to ilaka tumhara! Lakeer kati to out!</div>
   </div>
   <div id="pauseOverlay">
     <div class="pauseBox">
@@ -650,7 +694,7 @@ var CONFIG = {
   var S = { cash: 0, earned: 0, lv: B.map(function (_, i) { return i === 0 ? 1 : 0; }), look: 0,
             boostUntil: 0, blessUntil: 0, rainAt: 0, lastAd: 0, last: 0, snd: 1, taps: 0,
             managers: B.map(function () { return 0; }), daily: null,
-            mini: { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 },
+            mini: { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0, senaAt: 0, kabzaAt: 0, senaLevel: 1, senaBest: 0, kabzaBest: 0, senaWins: 0, kabzaWins: 0 },
             vs: { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 },
             name: "", state: "", cc: "", uid: "", tok: "", rtok: "", exp: 0, sent: 0, bestCombo: 0 };
   try { var sv = JSON.parse(localStorage.getItem(C.SAVE_KEY) || "null"); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
@@ -661,7 +705,8 @@ var CONFIG = {
   while (S.managers.length < B.length) S.managers.push(0);
   S.managers = S.managers.slice(0, B.length).map(function (x) { return x ? 1 : 0; });
   if (!S.mini || typeof S.mini !== "object") S.mini = {};
-  ["hideAt", "memoryAt", "memoryWins", "hideWins", "coinRuns"].forEach(function (k) { S.mini[k] = Math.max(0, +S.mini[k] || 0); });
+  ["hideAt", "memoryAt", "memoryWins", "hideWins", "coinRuns", "senaAt", "kabzaAt", "senaBest", "kabzaBest", "senaWins", "kabzaWins"].forEach(function (k) { S.mini[k] = Math.max(0, +S.mini[k] || 0); });
+  S.mini.senaLevel = Math.max(1, Math.floor(+S.mini.senaLevel || 1));
   if (!S.vs || typeof S.vs !== "object") S.vs = {};
   ["wins", "losses", "draws", "best", "taxWins", "vsAt"].forEach(function (k) { S.vs[k] = Math.max(0, +S.vs[k] || 0); });
   ["cash", "earned", "taps", "boostUntil", "blessUntil", "rainAt", "lastAd", "sent", "bestCombo"].forEach(function (k) { S[k] = Math.max(0, +S[k] || 0); if (!isFinite(S[k])) S[k] = 0; });
@@ -675,6 +720,8 @@ var CONFIG = {
     var cap = NOW() + MINI_COOLDOWN_MS;
     if (S.rainAt > cap) S.rainAt = cap;
     if (S.mini.memoryAt > cap) S.mini.memoryAt = cap;
+    if (S.mini.senaAt > cap) S.mini.senaAt = cap;
+    if (S.mini.kabzaAt > cap) S.mini.kabzaAt = cap;
     if (S.vs.vsAt > cap) S.vs.vsAt = cap;
   })();
   function save() { S.last = NOW(); try { localStorage.setItem(C.SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -838,12 +885,16 @@ var CONFIG = {
     if (kind === "coin") return S.rainAt || 0;
     if (kind === "memory") return (S.mini && S.mini.memoryAt) || 0;
     if (kind === "vs") return (S.vs && S.vs.vsAt) || 0;
+    if (kind === "sena") return (S.mini && S.mini.senaAt) || 0;
+    if (kind === "kabza") return (S.mini && S.mini.kabzaAt) || 0;
     return 0;
   }
   function clearCooldown(kind) {
     if (kind === "coin") S.rainAt = 0;
     else if (kind === "memory" && S.mini) S.mini.memoryAt = 0;
     else if (kind === "vs" && S.vs) S.vs.vsAt = 0;
+    else if (kind === "sena" && S.mini) S.mini.senaAt = 0;
+    else if (kind === "kabza" && S.mini) S.mini.kabzaAt = 0;
     save(); renderHud(); if (typeof updateMiniStatus === "function") updateMiniStatus();
   }
   function formatWait(ms) {
@@ -1304,9 +1355,9 @@ var CONFIG = {
   var managerNames = ["Chotu Manager", "Munshi Ji", "Smart Babu", "Captain Manager", "Hotel Raja", "Pilot Manager", "Airport Boss"];
   function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function ensureDaily() {
-    if (!S.daily || S.daily.date !== todayKey()) S.daily = { date: todayKey(), taps: 0, buys: 0, coinRuns: 0, hideWins: 0, memoryWins: 0, vsWins: 0, claimed: {} };
+    if (!S.daily || S.daily.date !== todayKey()) S.daily = { date: todayKey(), taps: 0, buys: 0, coinRuns: 0, hideWins: 0, memoryWins: 0, vsWins: 0, senaWins: 0, kabzaWins: 0, claimed: {} };
     if (!S.daily.claimed || typeof S.daily.claimed !== "object") S.daily.claimed = {};
-    ["taps", "buys", "coinRuns", "hideWins", "memoryWins", "vsWins"].forEach(function (k) { S.daily[k] = Math.max(0, +S.daily[k] || 0); });
+    ["taps", "buys", "coinRuns", "hideWins", "memoryWins", "vsWins", "senaWins", "kabzaWins"].forEach(function (k) { S.daily[k] = Math.max(0, +S.daily[k] || 0); });
     if (!S.mini || typeof S.mini !== "object") S.mini = { memoryAt: 0, memoryWins: 0, coinRuns: 0 }; S.bestCombo = 0;
     if (!S.vs || typeof S.vs !== "object") S.vs = { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 };
     if (!Array.isArray(S.managers)) S.managers = B.map(function () { return 0; });
@@ -1316,6 +1367,8 @@ var CONFIG = {
     ensureDaily(); S.daily[k] = (S.daily[k] || 0) + (n || 1);
     if (k === "coinRuns") S.mini.coinRuns = (S.mini.coinRuns || 0) + 1;
     if (k === "memoryWins") S.mini.memoryWins = (S.mini.memoryWins || 0) + 1;
+    if (k === "senaWins") S.mini.senaWins = (S.mini.senaWins || 0) + 1;
+    if (k === "kabzaWins") S.mini.kabzaWins = (S.mini.kabzaWins || 0) + 1;
     if (k !== "taps" || S.daily.taps % 10 === 0) save(); if (currentScreen === "mission") renderMissions();
   }
   function timeLeftText(ms) {
@@ -1406,7 +1459,9 @@ var CONFIG = {
       { id: "buys", icon: "🏢", name: "5 business level khareedo", desc: "Koi bhi business upgrade karo", progress: S.daily.buys || 0, target: 5, reward: Math.max(300, base * 150) },
       { id: "coinRuns", icon: "🪙", name: "Golden Coin Run khelo", desc: "Gold coin aur ₹ pakdo", progress: S.daily.coinRuns || 0, target: 1, reward: Math.max(200, base * 90) },
       { id: "memoryWins", icon: "🧠", name: "Memory Match complete karo", desc: "6 pair milao", progress: S.daily.memoryWins || 0, target: 1, reward: Math.max(300, base * 150) },
-      { id: "vsWins", icon: "⚔️", name: "1 VS match jeeto", desc: "Chai Order VS me opponent ko harao", progress: S.daily.vsWins || 0, target: 1, reward: Math.max(350, base * 180) }
+      { id: "vsWins", icon: "⚔️", name: "1 VS match jeeto", desc: "Chai Order VS me opponent ko harao", progress: S.daily.vsWins || 0, target: 1, reward: Math.max(350, base * 180) },
+      { id: "senaWins", icon: "🪖", name: "Sheru Sena level jeeto", desc: "Tax Uncle ka kila todo", progress: S.daily.senaWins || 0, target: 1, reward: Math.max(350, base * 180) },
+      { id: "kabzaWins", icon: "🎨", name: "Ilaka Kabza me #1 aao", desc: "Sabse zyada ilaka kabza karo", progress: S.daily.kabzaWins || 0, target: 1, reward: Math.max(400, base * 200) }
     ];
   }
   function updateMiniStatus() {
@@ -1418,6 +1473,10 @@ var CONFIG = {
     if ($("playCoinRun")) $("playCoinRun").disabled = false;
     if ($("playMemory")) $("playMemory").disabled = false;
     if ($("playVs")) $("playVs").disabled = false;
+    if ($("senaStatus")) $("senaStatus").textContent = (S.mini.senaAt || 0) > t ? timeLeftText(S.mini.senaAt - t) : "Ready! Level " + (S.mini.senaLevel || 1) + (S.mini.senaBest ? " · Best sena " + S.mini.senaBest : "");
+    if ($("kabzaStatus")) $("kabzaStatus").textContent = (S.mini.kabzaAt || 0) > t ? timeLeftText(S.mini.kabzaAt - t) : "Ready! 60 sec match" + (S.mini.kabzaBest ? " · Best " + S.mini.kabzaBest + "%" : "");
+    if ($("playSena")) $("playSena").disabled = false;
+    if ($("playKabza")) $("playKabza").disabled = false;
   }
   function renderMissions() {
     ensureDaily(); updateMiniStatus();
@@ -1441,6 +1500,8 @@ var CONFIG = {
   };
   $("playMemory").onclick = openMemory;
   $("playVs").onclick = openVs;
+  $("playSena").onclick = function () { openSena(); };
+  $("playKabza").onclick = function () { openKabza(); };
 
   /* Dashboard / profile */
   function renderDashboard() {
@@ -1468,6 +1529,8 @@ var CONFIG = {
       '<div class="statBox"><small>VS Best Score</small><b class="gold">' + (S.vs.best || 0) + '</b></div>' +
       '<div class="statBox"><small>Tax Uncle Badge</small><b>' + (S.vs.taxWins ? "🏅 " + S.vs.taxWins + " baar haraya" : "Abhi nahi") + '</b></div>' +
       '<div class="statBox"><small>VS Draw</small><b>' + (S.vs.draws || 0) + '</b></div>' +
+      '<div class="statBox"><small>Sheru Sena</small><b>Level ' + (S.mini.senaLevel || 1) + ' · Best ' + (S.mini.senaBest || 0) + '</b></div>' +
+      '<div class="statBox"><small>Ilaka Kabza Best</small><b class="gold">' + (S.mini.kabzaBest || 0) + '%</b></div>' +
        '</div><div class="dashNote">Game band rehne par bhi businesses kamate hain. Offline earning maximum ' + C.OFFLINE_MAX_HOURS + ' ghante tak milti hai.</div></div>' +
       '<div class="dashCard"><button class="greenBtn" id="dashShareBtn" style="width:100%;padding:14px;font-size:17px">💬 WhatsApp par dost ko challenge bhejo</button><div class="dashNote">Apni kamai aur ranking ke saath game share karo.</div></div>';
     $("dashShareBtn").onclick = function () { openWhatsAppShare("Meri total kamai " + fmt(S.earned) + " hai. Kya tum mujhe ranking me hara sakte ho?"); };
@@ -1729,7 +1792,7 @@ var CONFIG = {
     S.cash = 0; S.earned = 0; S.lv = B.map(function (_, i) { return i === 0 ? 1 : 0; }); S.look = 0;
     S.boostUntil = 0; S.blessUntil = 0; S.rainAt = NOW() + 45000; S.lastAd = 0; S.taps = 0; S.sent = 0;
     S.managers = B.map(function () { return 0; }); S.daily = null;
-    S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0 };
+    S.mini = { hideAt: 0, memoryAt: 0, memoryWins: 0, hideWins: 0, coinRuns: 0, senaAt: 0, kabzaAt: 0, senaLevel: 1, senaBest: 0, kabzaBest: 0, senaWins: 0, kabzaWins: 0 };
     S.vs = { wins: 0, losses: 0, draws: 0, best: 0, taxWins: 0, vsAt: 0 };
     S.name = keep.name; S.state = keep.state; S.cc = keep.cc; S.snd = keep.snd;
     S.uid = keep.uid; S.tok = keep.tok; S.rtok = keep.rtok; S.exp = keep.exp;
@@ -2103,7 +2166,404 @@ var CONFIG = {
     else if (gap > 0) addCash(ips() * gap);
   });
   window.addEventListener("pagehide", save);
-  if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs, showCooldownChoice: showCooldownChoice, showRewardedAdPlaceholder: showRewardedAdPlaceholder, cooldownUntil: cooldownUntil, clearCooldown: clearCooldown, formatWait: formatWait, MINI_COOLDOWN_MS: MINI_COOLDOWN_MS, REWARDED_AD_SECONDS: REWARDED_AD_SECONDS };
+  /* ===== New mini-game: Sheru Sena (gate cannon) ===== */
+  var senaState = null, senaRaf = 0;
+  function openSena() {
+    ensureDaily();
+    if ((S.mini.senaAt || 0) > NOW()) { showCooldownChoice("sena", "Sheru Sena", openSena); return; }
+    $("senaGame").classList.add("show"); startSena();
+  }
+  function closeSena() { cancelAnimationFrame(senaRaf); senaRaf = 0; senaState = null; $("senaGame").classList.remove("show"); }
+  function startSena() {
+    var cv = $("senaCv"), wrap = cv.parentNode;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.max(280, wrap.clientWidth), H = Math.max(360, wrap.clientHeight);
+    cv.width = W * dpr; cv.height = H * dpr;
+    var cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var level = Math.max(1, S.mini.senaLevel || 1);
+    var bossMax = Math.round(280 * Math.pow(level, 1.35));
+    senaState = { cv: cv, cx: cx, W: W, H: H, level: level, army: 10, best: 10,
+      bossHp: bossMax, bossMax: bossMax, cannonX: W / 2, targetX: W / 2,
+      units: [], gates: [], floats: [], time: 45, gateT: 1.2, spawnT: 0, last: 0, done: false, flash: 0 };
+    function move(e) { var r = cv.getBoundingClientRect(); senaState.targetX = Math.max(34, Math.min(W - 34, (e.clientX - r.left) * (W / r.width))); }
+    cv.onpointerdown = function (e) { move(e); try { cv.setPointerCapture(e.pointerId); } catch (err) {} };
+    cv.onpointermove = function (e) { if (e.buttons || e.pointerType === "touch") move(e); };
+    updateSenaHud();
+    cancelAnimationFrame(senaRaf);
+    senaRaf = requestAnimationFrame(senaLoop);
+  }
+  function updateSenaHud() {
+    if (!senaState) return;
+    $("senaLevel").textContent = "Level " + senaState.level;
+    $("senaArmy").textContent = "🪖 Sena " + Math.floor(senaState.army);
+    $("senaTime").textContent = "⏱ " + Math.max(0, Math.ceil(senaState.time));
+  }
+  function senaGatePair() {
+    var goods = [{ t: "x2", f: function (n) { return n * 2; } }, { t: "x3", f: function (n) { return n * 3; } },
+                 { t: "+25", f: function (n) { return n + 25; } }, { t: "+60", f: function (n) { return n + 60; } }];
+    var bads = [{ t: "-20", f: function (n) { return n - 20; } }, { t: "÷2", f: function (n) { return Math.floor(n / 2); } },
+                { t: "+5", f: function (n) { return n + 5; } }, { t: "-40", f: function (n) { return n - 40; } }];
+    var g = goods[Math.floor(Math.random() * goods.length)], b = bads[Math.floor(Math.random() * bads.length)];
+    var goodLeft = Math.random() < 0.5;
+    return { y: -46, left: goodLeft ? g : b, right: goodLeft ? b : g, goodLeft: goodLeft, applied: false };
+  }
+  function senaLoop(ts) {
+    var st = senaState; if (!st || st.done) return;
+    if (!st.last) st.last = ts;
+    var dt = Math.min(0.05, (ts - st.last) / 1000); st.last = ts;
+    if (typeof pauseOpen !== "undefined" && pauseOpen) dt = 0;
+    var W = st.W, H = st.H, cx = st.cx, cannonY = H - 64, bossY = 74;
+    if (dt > 0) {
+      st.time -= dt;
+      st.cannonX += (st.targetX - st.cannonX) * Math.min(1, dt * 14);
+      // gates descend toward cannon line; choice = cannon side when row arrives
+      st.gateT -= dt;
+      if (st.gateT <= 0) { st.gates.push(senaGatePair()); st.gateT = 3.1; }
+      var speed = H * 0.16;
+      st.gates.forEach(function (gt) {
+        gt.y += speed * dt;
+        if (!gt.applied && gt.y >= cannonY - 30) {
+          gt.applied = true;
+          var pickLeft = st.cannonX < W / 2;
+          var gate = pickLeft ? gt.left : gt.right;
+          var before = st.army;
+          st.army = Math.max(0, Math.min(9999, Math.floor(gate.f(st.army))));
+          st.best = Math.max(st.best, st.army);
+          var good = (pickLeft === gt.goodLeft);
+          st.floats.push({ x: st.cannonX, y: cannonY - 58, txt: gate.t + "  Sena " + before + " → " + st.army, col: good ? "#7dff7a" : "#ff8fb3", life: 1.1 });
+          beep(good ? 880 : 220, .09, "square", .035);
+          if (good) st.flash = 0.25;
+        }
+      });
+      st.gates = st.gates.filter(function (gt) { return gt.y < H + 60; });
+      // soldier stream: visual units capped, damage scales with army
+      st.spawnT -= dt;
+      var visualCap = Math.min(64, 10 + Math.floor(st.army / 4));
+      if (st.spawnT <= 0 && st.units.length < visualCap && st.army > 0) {
+        st.spawnT = 0.07;
+        st.units.push({ x: st.cannonX + (Math.random() - 0.5) * 26, y: cannonY - 26, vx: (Math.random() - 0.5) * 30, wob: Math.random() * 6.28 });
+      }
+      var dps = st.army > 0 ? (1.2 + Math.sqrt(st.army) * 1.9) : 0;
+      st.units.forEach(function (u) {
+        u.y -= H * 0.62 * dt; u.wob += dt * 10;
+        u.x += (W / 2 - u.x) * dt * 1.6 + Math.sin(u.wob) * 22 * dt + u.vx * dt;
+        if (!u.hit && u.y <= bossY + 30) { u.hit = true; }
+      });
+      var hits = st.units.filter(function (u) { return u.hit; }).length;
+      if (hits) { st.units = st.units.filter(function (u) { return !u.hit; }); }
+      st.bossHp -= dps * dt;
+      st.floats.forEach(function (f) { f.y -= 34 * dt; f.life -= dt; });
+      st.floats = st.floats.filter(function (f) { return f.life > 0; });
+      if (st.flash > 0) st.flash -= dt;
+      updateSenaHud();
+      if (st.bossHp <= 0) { finishSena(true); return; }
+      if (st.army <= 0) { finishSena(false, "Sena khatam ho gayi! Bure gate se bacho bro."); return; }
+      if (st.time <= 0) { finishSena(false, "Time khatam! Kila abhi bacha hai — zyada x2/x3 gate lo."); return; }
+    }
+    // ---- draw ----
+    var grad = cx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#3b2a7a"); grad.addColorStop(1, "#1b1038");
+    cx.fillStyle = grad; cx.fillRect(0, 0, W, H);
+    cx.strokeStyle = "rgba(255,216,74,.35)"; cx.setLineDash([8, 8]); cx.lineWidth = 3;
+    cx.beginPath(); cx.moveTo(W / 2, 0); cx.lineTo(W / 2, H); cx.stroke(); cx.setLineDash([]);
+    // boss fort
+    cx.fillStyle = "#7c2d12"; roundRect(cx, W / 2 - 86, 12, 172, 62, 14); cx.fill();
+    cx.strokeStyle = "#000"; cx.lineWidth = 3; cx.stroke();
+    cx.font = "900 30px sans-serif"; cx.textAlign = "center"; cx.fillText("🧾", W / 2 - 52, 56);
+    cx.fillStyle = "#fff"; cx.font = "900 15px sans-serif"; cx.fillText("TAX UNCLE KILA", W / 2 + 16, 38);
+    cx.fillStyle = "#2b1a57"; roundRect(cx, W / 2 - 70, 48, 140, 14, 7); cx.fill();
+    cx.fillStyle = "#ff3d7f"; roundRect(cx, W / 2 - 70, 48, 140 * Math.max(0, st.bossHp / st.bossMax), 14, 7); cx.fill();
+    cx.fillStyle = "#fff"; cx.font = "900 11px sans-serif";
+    cx.fillText(Math.max(0, Math.ceil(st.bossHp)) + " / " + st.bossMax, W / 2, 59);
+    // gates
+    st.gates.forEach(function (gt) {
+      [["left", 8, W / 2 - 14], ["right", W / 2 + 6, W / 2 - 14]].forEach(function (side) {
+        var gate = gt[side[0]], x = side[1], w = side[2];
+        var good = (side[0] === "left") === gt.goodLeft;
+        cx.fillStyle = gt.applied ? "rgba(90,80,140,.55)" : (good ? "rgba(47,191,74,.82)" : "rgba(214,29,74,.82)");
+        roundRect(cx, x, gt.y, w, 44, 12); cx.fill();
+        cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.stroke();
+        cx.fillStyle = "#fff"; cx.font = "900 24px sans-serif"; cx.textAlign = "center";
+        cx.fillText(gate.t, x + w / 2, gt.y + 31);
+      });
+    });
+    // units
+    st.units.forEach(function (u) {
+      cx.fillStyle = "#ffd84a"; cx.beginPath(); cx.arc(u.x, u.y, 7, 0, 6.29); cx.fill();
+      cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.stroke();
+      cx.font = "11px sans-serif"; cx.textAlign = "center"; cx.fillText("🦁", u.x, u.y + 4);
+    });
+    // cannon
+    if (st.flash > 0) { cx.fillStyle = "rgba(125,255,122,.18)"; cx.fillRect(0, 0, W, H); }
+    cx.fillStyle = "#24164d"; roundRect(cx, st.cannonX - 34, cannonY - 6, 68, 44, 14); cx.fill();
+    cx.strokeStyle = "#ffd84a"; cx.lineWidth = 3; cx.stroke();
+    cx.font = "30px sans-serif"; cx.textAlign = "center"; cx.fillText("🦁", st.cannonX, cannonY + 28);
+    cx.fillStyle = "#ffe14a"; roundRect(cx, st.cannonX - 30, cannonY + 40, 60, 24, 12); cx.fill();
+    cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = "#000"; cx.font = "900 15px sans-serif"; cx.fillText("🪖 " + Math.floor(st.army), st.cannonX, cannonY + 57);
+    st.floats.forEach(function (f) {
+      cx.globalAlpha = Math.max(0, Math.min(1, f.life));
+      cx.fillStyle = f.col; cx.font = "900 19px sans-serif"; cx.textAlign = "center";
+      cx.strokeStyle = "#000"; cx.lineWidth = 4; cx.strokeText(f.txt, f.x, f.y); cx.fillText(f.txt, f.x, f.y);
+      cx.globalAlpha = 1;
+    });
+    senaRaf = requestAnimationFrame(senaLoop);
+  }
+  function roundRect(cx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    cx.beginPath();
+    cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+    cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+  }
+  function finishSena(won, reason) {
+    var st = senaState; if (!st || st.done) return;
+    st.done = true; cancelAnimationFrame(senaRaf);
+    ensureDaily();
+    S.mini.senaAt = NOW() + MINI_COOLDOWN_MS;
+    S.mini.senaBest = Math.max(S.mini.senaBest || 0, st.best);
+    if (won) S.mini.senaLevel = st.level + 1;
+    save();
+    setTimeout(function () {
+      closeSena(); showScreen("mission");
+      if (won) {
+        var reward = Math.max(350, baseIps() * (140 + st.level * 25)) + st.best * 2;
+        trackDaily("senaWins", 1); confetti(); chime();
+        rewardModal("KILA TOOT GAYA! 🏰", reward, C.LOOKS[S.look].img,
+          "Level " + st.level + " jeet gaye! Best sena: " + st.best + " · Agla Level " + (st.level + 1) + " aur mushkil hoga.");
+      } else {
+        modal({ title: "KILA BACHA GAYA!", text: (reason || "Phir try karo bro.") + "<br>Best sena: <b>" + st.best + "</b> · Level " + st.level, btns: [{ t: "OK" }] });
+      }
+      renderMissions();
+    }, 350);
+  }
+  $("senaClose").onclick = function () { closeSena(); showScreen("mission"); };
+
+  /* ===== New mini-game: Ilaka Kabza (trail territory) ===== */
+  var kabzaState = null, kabzaRaf = 0;
+  var KABZA_COLS = 34, KABZA_ROWS = 50;
+  function openKabza() {
+    ensureDaily();
+    if ((S.mini.kabzaAt || 0) > NOW()) { showCooldownChoice("kabza", "Ilaka Kabza", openKabza); return; }
+    $("kabzaGame").classList.add("show"); startKabza();
+  }
+  function closeKabza() { cancelAnimationFrame(kabzaRaf); kabzaRaf = 0; kabzaState = null; $("kabzaGame").classList.remove("show"); }
+  function kabzaIdx(x, y) { return y * KABZA_COLS + x; }
+  function startKabza() {
+    var cv = $("kabzaCv"), wrap = cv.parentNode;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.max(280, wrap.clientWidth), H = Math.max(380, wrap.clientHeight);
+    cv.width = W * dpr; cv.height = H * dpr;
+    var cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var owner = new Int8Array(KABZA_COLS * KABZA_ROWS);
+    var trail = new Int8Array(KABZA_COLS * KABZA_ROWS);
+    var defs = [
+      { name: "Tum (Sheru)", col: "#ffd84a", dark: "#d99a00", sx: 8, sy: 42 },
+      { name: "Raju", col: "#ff5f9e", dark: "#c2185b", sx: 26, sy: 42 },
+      { name: "Pinki", col: "#4dd0e1", dark: "#00838f", sx: 8, sy: 8 },
+      { name: "Bunty", col: "#7dff7a", dark: "#2e7d32", sx: 26, sy: 8 },
+      { name: "Guddu", col: "#b388ff", dark: "#6a1b9a", sx: 17, sy: 25 },
+      { name: "Chintu", col: "#ffab40", dark: "#e65100", sx: 17, sy: 44 }
+    ];
+    var players = defs.map(function (d, i) {
+      for (var y = d.sy - 2; y <= d.sy + 2; y++) for (var x = d.sx - 2; x <= d.sx + 2; x++)
+        if (x >= 0 && y >= 0 && x < KABZA_COLS && y < KABZA_ROWS) owner[kabzaIdx(x, y)] = i + 1;
+      return { id: i + 1, name: d.name, col: d.col, dark: d.dark, x: d.sx + 0.5, y: d.sy + 0.5,
+        cx: d.sx, cy: d.sy, angle: -Math.PI / 2 + i, target: -Math.PI / 2 + i,
+        alive: true, trailLen: 0, homeX: d.sx, homeY: d.sy, think: Math.random() * 2, respawn: 0, isUser: i === 0 };
+    });
+    kabzaState = { cv: cv, cx: cx, W: W, H: H, owner: owner, trail: trail, players: players,
+      time: 60, last: 0, done: false, drag: null, msg: "", msgT: 0 };
+    cv.onpointerdown = function (e) { kabzaState.drag = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} };
+    cv.onpointermove = function (e) {
+      var st = kabzaState; if (!st || !st.drag) return;
+      var dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y;
+      if (dx * dx + dy * dy > 100) { st.players[0].target = Math.atan2(dy, dx); st.drag = { x: e.clientX, y: e.clientY }; }
+    };
+    cv.onpointerup = cv.onpointercancel = function () { if (kabzaState) kabzaState.drag = null; };
+    updateKabzaHud();
+    cancelAnimationFrame(kabzaRaf);
+    kabzaRaf = requestAnimationFrame(kabzaLoop);
+  }
+  function kabzaCounts() {
+    var st = kabzaState, counts = st.players.map(function () { return 0; });
+    for (var i = 0; i < st.owner.length; i++) if (st.owner[i] > 0) counts[st.owner[i] - 1]++;
+    return counts;
+  }
+  function updateKabzaHud() {
+    var st = kabzaState; if (!st) return;
+    var counts = kabzaCounts(), total = KABZA_COLS * KABZA_ROWS;
+    var pct = counts[0] / total * 100;
+    var rank = 1 + counts.filter(function (c, i) { return i > 0 && c > counts[0]; }).length;
+    st.myPct = pct; st.myRank = rank;
+    $("kabzaPct").textContent = "Ilaka " + pct.toFixed(1) + "%";
+    $("kabzaRank").textContent = "Rank #" + rank + "/6";
+    $("kabzaTime").textContent = "⏱ " + Math.max(0, Math.ceil(st.time));
+  }
+  function kabzaKill(p, byUser) {
+    var st = kabzaState; if (!p.alive) return;
+    p.alive = false; p.respawn = 3; p.trailLen = 0;
+    for (var i = 0; i < st.owner.length; i++) {
+      if (st.owner[i] === p.id) st.owner[i] = 0;
+      if (st.trail[i] === p.id) st.trail[i] = 0;
+    }
+    if (p.isUser) { finishKabza(false, "Tumhari lakeer kat gayi!"); return; }
+    st.msg = (byUser ? "💥 Tumne " + p.name + " ki lakeer kaat di!" : "💥 " + p.name + " out ho gaya!");
+    st.msgT = 2;
+    beep(520, .08, "square", .03);
+  }
+  function kabzaCapture(p) {
+    var st = kabzaState, C = KABZA_COLS, R = KABZA_ROWS;
+    var seen = new Uint8Array(C * R), stack = [];
+    function wall(x, y) { var i = kabzaIdx(x, y); return st.owner[i] === p.id || st.trail[i] === p.id; }
+    for (var x = 0; x < C; x++) { stack.push([x, 0]); stack.push([x, R - 1]); }
+    for (var y = 0; y < R; y++) { stack.push([0, y]); stack.push([C - 1, y]); }
+    while (stack.length) {
+      var cur = stack.pop(), cxp = cur[0], cyp = cur[1];
+      if (cxp < 0 || cyp < 0 || cxp >= C || cyp >= R) continue;
+      var i = kabzaIdx(cxp, cyp);
+      if (seen[i] || wall(cxp, cyp)) continue;
+      seen[i] = 1;
+      stack.push([cxp + 1, cyp], [cxp - 1, cyp], [cxp, cyp + 1], [cxp, cyp - 1]);
+    }
+    for (var j = 0; j < C * R; j++) {
+      if (st.trail[j] === p.id) { st.owner[j] = p.id; st.trail[j] = 0; }
+      else if (!seen[j] && st.owner[j] !== p.id) st.owner[j] = p.id;
+    }
+    p.trailLen = 0;
+    // a bot whose head got swallowed is out
+    st.players.forEach(function (q) {
+      if (q !== p && q.alive && st.owner[kabzaIdx(q.cx, q.cy)] === p.id && st.trail[kabzaIdx(q.cx, q.cy)] !== q.id) kabzaKill(q, p.isUser);
+    });
+    if (p.isUser) { beep(760, .06, "triangle", .035); updateKabzaHud(); }
+  }
+  function kabzaEnterCell(p, nx, ny) {
+    var st = kabzaState;
+    if (nx < 0 || ny < 0 || nx >= KABZA_COLS || ny >= KABZA_ROWS) { kabzaKill(p, false); return; }
+    var i = kabzaIdx(nx, ny);
+    var trailOwner = st.trail[i];
+    if (trailOwner === p.id) { kabzaKill(p, false); return; }
+    if (trailOwner > 0) {
+      var victim = st.players[trailOwner - 1];
+      kabzaKill(victim, p.isUser);
+      if (st.done) return;
+    }
+    p.cx = nx; p.cy = ny;
+    if (st.owner[i] === p.id) {
+      if (p.trailLen > 0) kabzaCapture(p);
+    } else {
+      if (st.trail[i] !== p.id) { st.trail[i] = p.id; p.trailLen++; }
+    }
+  }
+  function kabzaBotThink(p, dt) {
+    var st = kabzaState;
+    p.think -= dt;
+    if (p.think > 0) return;
+    p.think = 0.7 + Math.random() * 1.1;
+    if (p.trailLen > 16) {
+      // head back toward own territory centre-ish (home)
+      p.target = Math.atan2(p.homeY + 0.5 - p.y, p.homeX + 0.5 - p.x) + (Math.random() - 0.5) * 0.5;
+    } else {
+      p.target = p.angle + (Math.random() - 0.5) * 2.2;
+      // steer away from walls
+      if (p.x < 5) p.target = 0; else if (p.x > KABZA_COLS - 5) p.target = Math.PI;
+      else if (p.y < 5) p.target = Math.PI / 2; else if (p.y > KABZA_ROWS - 5) p.target = -Math.PI / 2;
+    }
+  }
+  function kabzaLoop(ts) {
+    var st = kabzaState; if (!st || st.done) return;
+    if (!st.last) st.last = ts;
+    var dt = Math.min(0.05, (ts - st.last) / 1000); st.last = ts;
+    if (typeof pauseOpen !== "undefined" && pauseOpen) dt = 0;
+    var W = st.W, H = st.H, cx = st.cx;
+    var cw = W / KABZA_COLS, ch = H / KABZA_ROWS;
+    if (dt > 0) {
+      st.time -= dt;
+      if (st.msgT > 0) st.msgT -= dt;
+      st.players.forEach(function (p) {
+        if (st.done) return;
+        if (!p.alive) {
+          if (!p.isUser) {
+            p.respawn -= dt;
+            if (p.respawn <= 0) {
+              var rx = 3 + Math.floor(Math.random() * (KABZA_COLS - 6)), ry = 3 + Math.floor(Math.random() * (KABZA_ROWS - 6));
+              for (var y = ry - 2; y <= ry + 2; y++) for (var x = rx - 2; x <= rx + 2; x++) {
+                var ii = kabzaIdx(x, y); if (!st.trail[ii]) st.owner[ii] = p.id;
+              }
+              p.x = rx + 0.5; p.y = ry + 0.5; p.cx = rx; p.cy = ry; p.homeX = rx; p.homeY = ry;
+              p.alive = true; p.trailLen = 0;
+            }
+          }
+          return;
+        }
+        if (!p.isUser) kabzaBotThink(p, dt);
+        // turn smoothly toward target
+        var diff = p.target - p.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        p.angle += Math.max(-3.4 * dt, Math.min(3.4 * dt, diff));
+        var speed = p.isUser ? 10.5 : 8.6;
+        var steps = 3;
+        for (var sstep = 0; sstep < steps && p.alive && !st.done; sstep++) {
+          p.x += Math.cos(p.angle) * speed * dt / steps;
+          p.y += Math.sin(p.angle) * speed * dt / steps;
+          var nx = Math.floor(p.x), ny = Math.floor(p.y);
+          if (nx !== p.cx || ny !== p.cy) kabzaEnterCell(p, nx, ny);
+        }
+      });
+      if (st.done) return;
+      updateKabzaHud();
+      if (st.time <= 0) { finishKabza(true); return; }
+    }
+    // ---- draw ----
+    cx.fillStyle = "#24164d"; cx.fillRect(0, 0, W, H);
+    for (var y = 0; y < KABZA_ROWS; y++) for (var x = 0; x < KABZA_COLS; x++) {
+      var i = kabzaIdx(x, y), o = st.owner[i], t = st.trail[i];
+      if (o > 0) { cx.fillStyle = st.players[o - 1].dark; cx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5); }
+      if (t > 0) { cx.fillStyle = st.players[t - 1].col; cx.fillRect(x * cw + cw * 0.18, y * ch + ch * 0.18, cw * 0.64, ch * 0.64); }
+    }
+    st.players.forEach(function (p) {
+      if (!p.alive) return;
+      var px = p.x * cw, py = p.y * ch, r = Math.max(9, cw * 0.85);
+      cx.fillStyle = p.col; cx.beginPath(); cx.arc(px, py, r, 0, 6.29); cx.fill();
+      cx.strokeStyle = "#000"; cx.lineWidth = 2.5; cx.stroke();
+      cx.font = Math.round(r * 1.25) + "px sans-serif"; cx.textAlign = "center";
+      cx.fillText(p.isUser ? "🦁" : "🐾", px, py + r * 0.45);
+      cx.fillStyle = "#fff"; cx.font = "900 10px sans-serif";
+      cx.strokeStyle = "#000"; cx.lineWidth = 3;
+      cx.strokeText(p.name, px, py - r - 3); cx.fillText(p.name, px, py - r - 3);
+    });
+    if (st.msgT > 0 && st.msg) {
+      cx.fillStyle = "rgba(0,0,0,.55)"; roundRect(cx, W / 2 - 150, 10, 300, 34, 14); cx.fill();
+      cx.fillStyle = "#ffd84a"; cx.font = "900 15px sans-serif"; cx.textAlign = "center";
+      cx.fillText(st.msg, W / 2, 32);
+    }
+    kabzaRaf = requestAnimationFrame(kabzaLoop);
+  }
+  function finishKabza(survived, reason) {
+    var st = kabzaState; if (!st || st.done) return;
+    st.done = true; cancelAnimationFrame(kabzaRaf);
+    updateKabzaHud();
+    var pct = Math.round((st.myPct || 0) * 10) / 10, rank = st.myRank || 6;
+    ensureDaily();
+    S.mini.kabzaAt = NOW() + MINI_COOLDOWN_MS;
+    S.mini.kabzaBest = Math.max(S.mini.kabzaBest || 0, pct);
+    save();
+    setTimeout(function () {
+      closeKabza(); showScreen("mission");
+      if (survived && pct > 0) {
+        var reward = Math.max(250, baseIps() * (70 + pct * 14)) + (rank === 1 ? Math.max(200, baseIps() * 60) : 0);
+        if (rank === 1) { trackDaily("kabzaWins", 1); confetti(); }
+        chime();
+        rewardModal(rank === 1 ? "ILAKA KING! 👑" : "MATCH KHATAM!", reward, C.LOOKS[S.look].img,
+          "Tumhara ilaka: <b>" + pct.toFixed(1) + "%</b> · Rank <b>#" + rank + "/6</b>" + (rank === 1 ? " · Sabse bada ilaka tumhara!" : " · Agli baar aur bada loop banao!"));
+      } else {
+        modal({ title: "OUT HO GAYE!", text: (reason || "Lakeer kat gayi.") + "<br>Ilaka tha: <b>" + pct.toFixed(1) + "%</b> · Best: <b>" + (S.mini.kabzaBest || 0) + "%</b><br>Chhota loop pehle, bada loop baad me bro!", btns: [{ t: "OK" }] });
+      }
+      renderMissions();
+    }, 350);
+  }
+  $("kabzaClose").onclick = function () { closeKabza(); showScreen("mission"); };
+
+  if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs, showCooldownChoice: showCooldownChoice, openSena: openSena, openKabza: openKabza, getSena: function(){return senaState;}, getKabza: function(){return kabzaState;}, finishSena: finishSena, finishKabza: finishKabza, showRewardedAdPlaceholder: showRewardedAdPlaceholder, cooldownUntil: cooldownUntil, clearCooldown: clearCooldown, formatWait: formatWait, MINI_COOLDOWN_MS: MINI_COOLDOWN_MS, REWARDED_AD_SECONDS: REWARDED_AD_SECONDS };
   renderList(); renderHud(); save(); requestAnimationFrame(loop);
 })();
 
