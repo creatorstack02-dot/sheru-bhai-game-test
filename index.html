@@ -439,6 +439,8 @@ html,body{scrollbar-width:none}
 .miniStats span{background:rgba(0,0,0,.42);border:2px solid rgba(255,216,74,.55);border-radius:12px;padding:6px 9px;white-space:nowrap}
 .miniCanvasWrap{flex:1;min-height:0;border:3px solid #000;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #000;background:#1b1038;touch-action:none}
 .miniCanvasWrap canvas{display:block;width:100%;height:100%;touch-action:none}
+#kabzaBoost{margin-top:9px;padding:13px;border:3px solid #000;border-radius:16px;background:linear-gradient(#ffe14a,#ffb300);font-weight:900;font-size:16px;color:#000;box-shadow:0 4px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
+#kabzaBoost:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 .miniHelp{text-align:center;font-weight:900;color:#e9e2ff;text-shadow:0 2px 0 #000;margin-top:9px;font-size:13px;line-height:1.3}
 </style>
 </head>
@@ -504,12 +506,12 @@ html,body{scrollbar-width:none}
       </div>
       <div class="gameCard">
         <div class="gameIcon">🪖</div>
-        <div class="gameInfo"><div class="gameName">Sheru Sena</div><div class="gameDesc">NEW! Toop ghumao, x2/x3 gate se sena badhao, Tax Uncle ka kila todo.</div><div class="gameStatus" id="senaStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Sheru Sena</div><div class="gameDesc">Toop ghumao, sena badhao, dushman roko, Tax Uncle ka kila todo!</div><div class="gameStatus" id="senaStatus">Ready!</div></div>
         <button class="playBtn2" id="playSena">PLAY</button>
       </div>
       <div class="gameCard wide">
         <div class="gameIcon">🎨</div>
-        <div class="gameInfo"><div class="gameName">Ilaka Kabza</div><div class="gameDesc">NEW! Lakeer band karke ilaka kabza karo, dusro ki lakeer kaato!</div><div class="gameStatus" id="kabzaStatus">Ready!</div></div>
+        <div class="gameInfo"><div class="gameName">Ilaka Kabza</div><div class="gameDesc">Ilaka kabza karo, shikari bot se bacho, lakeer kaat ke KILL karo!</div><div class="gameStatus" id="kabzaStatus">Ready!</div></div>
         <button class="playBtn2" id="playKabza">PLAY</button>
       </div>
       </div>
@@ -535,15 +537,16 @@ html,body{scrollbar-width:none}
   </div>
   <div id="senaGame">
     <div class="miniHead"><div style="width:34px"></div><div class="miniTitle">🪖 SHERU SENA</div><button class="iconBtn" id="senaClose" aria-label="Close Sena">✕</button></div>
-    <div class="miniStats"><span id="senaLevel">Level 1</span><span id="senaArmy">🪖 Sena 10</span><span id="senaTime">⏱ 45</span></div>
+    <div class="miniStats"><span id="senaLevel">Level 1</span><span id="senaArmy">🪖 Sena 20</span><span id="senaHp">❤️ 8</span><span id="senaTime">⏱ 60</span></div>
     <div class="miniCanvasWrap"><canvas id="senaCv"></canvas></div>
-    <div class="miniHelp">Ungli se toop left-right ghumao. Achha gate (x2, x3, +) chuno, bura gate (-, ÷2) se bacho!</div>
+    <div class="miniHelp">Toop ghumao: dushman ko line se pehle maaro, achha gate chuno, boss ke gole se bacho! Powerup pakdo ⚡🔥💣</div>
   </div>
   <div id="kabzaGame">
     <div class="miniHead"><div style="width:34px"></div><div class="miniTitle">🎨 ILAKA KABZA</div><button class="iconBtn" id="kabzaClose" aria-label="Close Kabza">✕</button></div>
     <div class="miniStats"><span id="kabzaPct">Ilaka 0%</span><span id="kabzaRank">Rank #?</span><span id="kabzaTime">⏱ 60</span></div>
     <div class="miniCanvasWrap"><canvas id="kabzaCv"></canvas></div>
-    <div class="miniHelp">Drag karke Sheru ghumao. Apne ilake se bahar lakeer banti hai — loop band karo to ilaka tumhara! Lakeer kati to out!</div>
+    <button id="kabzaBoost" aria-label="Boost">⚡ BOOST (dabaye rakho)</button>
+    <div class="miniHelp">Drag karke ghumao, loop band karo to ilaka tumhara. Laal ghare wale shikari tumhari lakeer kaatne aayenge — BOOST se bhaago!</div>
   </div>
   <div id="pauseOverlay">
     <div class="pauseBox">
@@ -2166,7 +2169,8 @@ var CONFIG = {
     else if (gap > 0) addCash(ips() * gap);
   });
   window.addEventListener("pagehide", save);
-  /* ===== New mini-game: Sheru Sena (gate cannon) ===== */
+  /* ===== Mini-game v2: Sheru Sena (Mob Control-inspired, original) =====
+     Enemies march down to your line, boss shoots back, gates punish bad picks. */
   var senaState = null, senaRaf = 0;
   function openSena() {
     ensureDaily();
@@ -2174,6 +2178,7 @@ var CONFIG = {
     $("senaGame").classList.add("show"); startSena();
   }
   function closeSena() { cancelAnimationFrame(senaRaf); senaRaf = 0; senaState = null; $("senaGame").classList.remove("show"); }
+  function senaVibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
   function startSena() {
     var cv = $("senaCv"), wrap = cv.parentNode;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2181,13 +2186,20 @@ var CONFIG = {
     cv.width = W * dpr; cv.height = H * dpr;
     var cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var level = Math.max(1, S.mini.senaLevel || 1);
-    var bossMax = Math.round(280 * Math.pow(level, 1.35));
-    senaState = { cv: cv, cx: cx, W: W, H: H, level: level, army: 10, best: 10,
-      bossHp: bossMax, bossMax: bossMax, cannonX: W / 2, targetX: W / 2,
-      units: [], gates: [], floats: [], time: 45, gateT: 1.2, spawnT: 0, last: 0, done: false, flash: 0 };
-    function move(e) { var r = cv.getBoundingClientRect(); senaState.targetX = Math.max(34, Math.min(W - 34, (e.clientX - r.left) * (W / r.width))); }
+    var bossMax = Math.round(880 * Math.pow(level, 1.32));
+    senaState = { cv: cv, cx: cx, W: W, H: H, level: level, army: 20, best: 20,
+      bossHp: bossMax, bossMax: bossMax, fortHp: 8, fortMax: 8,
+      cannonX: W / 2, targetX: W / 2, units: [], enemies: [], gates: [], shots: [],
+      powerups: [], particles: [], floats: [], time: 60, elapsed: 0,
+      gateT: 2.4, spawnT: 0.7, shotT: 4.2, powerT: 11, fireT: 0,
+      rapidT: 0, doubleT: 0, stunT: 0, combo: 0, comboT: 0, bestCombo: 0,
+      kills: 0, score: 0, shake: 0, hurt: 0, flash: 0, recoil: 0,
+      frenzy: false, last: 0, done: false, beepT: 0 };
+    function move(e) { if (!senaState) return; var r = cv.getBoundingClientRect(); senaState.targetX = Math.max(34, Math.min(W - 34, (e.clientX - r.left) * (W / r.width))); }
     cv.onpointerdown = function (e) { move(e); try { cv.setPointerCapture(e.pointerId); } catch (err) {} };
     cv.onpointermove = function (e) { if (e.buttons || e.pointerType === "touch") move(e); };
+    senaFloat(W / 2, H * 0.42, "LEVEL " + level + " — KILA TODO!", "#ffd84a", 26);
+    senaFloat(W / 2, H * 0.42 + 30, "Dushman neeche aaya to dil ghatega!", "#fff", 15);
     updateSenaHud();
     cancelAnimationFrame(senaRaf);
     senaRaf = requestAnimationFrame(senaLoop);
@@ -2196,116 +2208,365 @@ var CONFIG = {
     if (!senaState) return;
     $("senaLevel").textContent = "Level " + senaState.level;
     $("senaArmy").textContent = "🪖 Sena " + Math.floor(senaState.army);
+    if ($("senaHp")) $("senaHp").textContent = "❤️ " + Math.max(0, senaState.fortHp);
     $("senaTime").textContent = "⏱ " + Math.max(0, Math.ceil(senaState.time));
   }
+  function senaFloat(x, y, txt, col, size) {
+    if (!senaState) return;
+    senaState.floats.push({ x: x, y: y, txt: txt, col: col || "#fff", size: size || 18, life: 1.25 });
+    if (senaState.floats.length > 14) senaState.floats.shift();
+  }
+  function senaBoom(x, y, col, n, spd) {
+    var st = senaState; if (!st) return;
+    for (var i = 0; i < (n || 10); i++) {
+      var a = Math.random() * 6.28, v = (spd || 120) * (0.35 + Math.random());
+      st.particles.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.45 + Math.random() * 0.4, col: col, r: 2 + Math.random() * 3.5 });
+    }
+    if (st.particles.length > 240) st.particles.splice(0, st.particles.length - 240);
+  }
+  function senaGate(kind, v, good) {
+    var t = kind === "mul" ? "x" + v : kind === "div" ? "÷" + v : kind === "pct" ? "-" + v + "%" : (v >= 0 ? "+" + v : "" + v);
+    return { t: t, kind: kind, v: v, good: !!good };
+  }
+  function senaApplyGate(army, g) {
+    if (g.kind === "mul") return army * g.v;
+    if (g.kind === "div") return Math.floor(army / g.v);
+    if (g.kind === "pct") return Math.floor(army * (100 - g.v) / 100);
+    return army + g.v;
+  }
   function senaGatePair() {
-    var goods = [{ t: "x2", f: function (n) { return n * 2; } }, { t: "x3", f: function (n) { return n * 3; } },
-                 { t: "+25", f: function (n) { return n + 25; } }, { t: "+60", f: function (n) { return n + 60; } }];
-    var bads = [{ t: "-20", f: function (n) { return n - 20; } }, { t: "÷2", f: function (n) { return Math.floor(n / 2); } },
-                { t: "+5", f: function (n) { return n + 5; } }, { t: "-40", f: function (n) { return n - 40; } }];
-    var g = goods[Math.floor(Math.random() * goods.length)], b = bads[Math.floor(Math.random() * bads.length)];
-    var goodLeft = Math.random() < 0.5;
-    return { y: -46, left: goodLeft ? g : b, right: goodLeft ? b : g, goodLeft: goodLeft, applied: false };
+    var st = senaState, lv = st.level, sc = 1 + (lv - 1) * 0.45 + st.elapsed / 160;
+    var plus = function (base) { return Math.round(base * sc / 5) * 5; };
+    var roll = Math.random(), left, right, danger = false;
+    var goods = [senaGate("mul", 2, 1), senaGate("mul", 3, 1), senaGate("add", plus(45 + Math.random() * 55), 1), senaGate("add", plus(90 + Math.random() * 70), 1)];
+    var bads = [senaGate("pct", 45, 0), senaGate("pct", 60, 0), senaGate("div", 2, 0), senaGate("div", 3, 0), senaGate("add", -plus(35 + Math.random() * 45), 0)];
+    var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+    if (roll < 0.20) {           // both bad: pick the lesser evil
+      danger = true; left = pick(bads); right = pick(bads);
+      if (right.t === left.t) right = senaGate("pct", 35, 0);
+    } else if (roll < 0.34) {    // both good, one clearly better
+      left = senaGate("mul", 3, 1); right = senaGate("add", plus(35), 1);
+      if (Math.random() < 0.5) { var tmp = left; left = right; right = tmp; }
+    } else {                     // good vs punishing bad
+      var g = pick(goods), b = pick(bads);
+      if (Math.random() < 0.5) { left = g; right = b; } else { left = b; right = g; }
+    }
+    return { y: -52, left: left, right: right, danger: danger, applied: false,
+      moveAmp: Math.random() < 0.45 ? st.W * (0.08 + Math.random() * 0.08) : 0,
+      phase: Math.random() * 6.28, off: 0 };
+  }
+  function senaSpawnEnemy() {
+    var st = senaState, lv = st.level;
+    var hpScale = (1 + (lv - 1) * 0.38) * (1 + st.elapsed / 110);
+    var roll = Math.random(), type = "normal", hp = 10, r = 13, spd = 1;
+    if (roll < 0.13) { type = "tank"; hp = 46; r = 19; spd = 0.52; }
+    else if (roll < 0.40) { type = "fast"; hp = 6; r = 10; spd = 1.55; }
+    st.enemies.push({ x: 30 + Math.random() * (st.W - 60), y: 92, hp: hp * hpScale, maxHp: hp * hpScale,
+      r: r, type: type, spd: spd * (0.9 + Math.random() * 0.25), wob: Math.random() * 6.28, flash: 0 });
+  }
+  function senaDropPower(x, y) {
+    var types = ["rapid", "double", "bomb", "heart"];
+    var type = types[Math.floor(Math.random() * types.length)];
+    senaState.powerups.push({ x: x, y: y, type: type, wob: Math.random() * 6.28 });
+  }
+  function senaKillEnemy(e, idx) {
+    var st = senaState;
+    st.enemies.splice(idx, 1);
+    st.kills++; st.combo++; st.comboT = 2.5;
+    st.bestCombo = Math.max(st.bestCombo, st.combo);
+    st.score += 10 + st.combo * 2 + (e.type === "tank" ? 40 : 0);
+    senaBoom(e.x, e.y, e.type === "tank" ? "#ffab40" : "#ff5f9e", e.type === "tank" ? 22 : 11, 150);
+    if (st.combo > 0 && st.combo % 10 === 0) {
+      senaFloat(st.W / 2, st.H * 0.34, "🔥 COMBO x" + st.combo + "!", "#ffd84a", 25);
+      beep(1040, .1, "square", .04);
+    }
+    if (e.type === "tank" && Math.random() < 0.75) senaDropPower(e.x, e.y);
   }
   function senaLoop(ts) {
     var st = senaState; if (!st || st.done) return;
     if (!st.last) st.last = ts;
     var dt = Math.min(0.05, (ts - st.last) / 1000); st.last = ts;
     if (typeof pauseOpen !== "undefined" && pauseOpen) dt = 0;
-    var W = st.W, H = st.H, cx = st.cx, cannonY = H - 64, bossY = 74;
+    var W = st.W, H = st.H, cx = st.cx, cannonY = H - 58, lineY = H - 112, bossY = 74;
     if (dt > 0) {
-      st.time -= dt;
-      st.cannonX += (st.targetX - st.cannonX) * Math.min(1, dt * 14);
-      // gates descend toward cannon line; choice = cannon side when row arrives
+      st.time -= dt; st.elapsed += dt;
+      if (!st.frenzy && st.time <= 10) { st.frenzy = true; senaFloat(W / 2, H * 0.3, "⚠️ AAKHRI 10 SECOND — DHAVA!", "#ff5f9e", 23); beep(300, .18, "sawtooth", .05); }
+      st.cannonX += (st.targetX - st.cannonX) * Math.min(1, dt * 16);
+      if (st.rapidT > 0) st.rapidT -= dt;
+      if (st.doubleT > 0) st.doubleT -= dt;
+      if (st.stunT > 0) st.stunT -= dt;
+      if (st.comboT > 0) { st.comboT -= dt; if (st.comboT <= 0) st.combo = 0; }
+      if (st.shake > 0) st.shake = Math.max(0, st.shake - dt * 26);
+      if (st.hurt > 0) st.hurt -= dt;
+      if (st.flash > 0) st.flash -= dt;
+      if (st.recoil > 0) st.recoil -= dt * 6;
+      if (st.beepT > 0) st.beepT -= dt;
+
+      /* enemy waves marching down */
+      st.spawnT -= dt;
+      var spawnEvery = Math.max(0.46, 1.18 - st.elapsed * 0.012 - (st.level - 1) * 0.06) * (st.frenzy ? 0.62 : 1);
+      if (st.spawnT <= 0) {
+        st.spawnT = spawnEvery;
+        senaSpawnEnemy();
+        if (st.elapsed > 18 && Math.random() < 0.45) senaSpawnEnemy();
+        if (st.frenzy && Math.random() < 0.5) senaSpawnEnemy();
+      }
+      /* boss shoots back at the cannon */
+      st.shotT -= dt;
+      if (st.shotT <= 0) {
+        st.shotT = Math.max(2.4, 4.1 - (st.level - 1) * 0.25 - st.elapsed * 0.012);
+        var dx = st.cannonX - W / 2, dy = cannonY - 84, len = Math.max(1, Math.hypot(dx, dy));
+        var spd = H * 0.40;
+        st.shots.push({ x: W / 2, y: 84, vx: dx / len * spd, vy: dy / len * spd, r: 10 });
+        beep(180, .12, "sawtooth", .035);
+      }
+      /* gates */
       st.gateT -= dt;
-      if (st.gateT <= 0) { st.gates.push(senaGatePair()); st.gateT = 3.1; }
-      var speed = H * 0.16;
+      if (st.gateT <= 0) { st.gates.push(senaGatePair()); st.gateT = 4.3; }
+      var gateSpeed = H * 0.145;
       st.gates.forEach(function (gt) {
-        gt.y += speed * dt;
-        if (!gt.applied && gt.y >= cannonY - 30) {
+        gt.y += gateSpeed * dt;
+        gt.off = gt.moveAmp ? Math.sin(st.elapsed * 1.7 + gt.phase) * gt.moveAmp : 0;
+        if (!gt.applied && gt.y + 46 >= cannonY - 26) {
           gt.applied = true;
-          var pickLeft = st.cannonX < W / 2;
+          var pickLeft = st.cannonX < W / 2 + gt.off;
           var gate = pickLeft ? gt.left : gt.right;
-          var before = st.army;
-          st.army = Math.max(0, Math.min(9999, Math.floor(gate.f(st.army))));
+          var before = Math.floor(st.army);
+          st.army = Math.max(5, Math.min(9999, Math.floor(senaApplyGate(st.army, gate)))); /* bad gate hurts, never instant-zero */
           st.best = Math.max(st.best, st.army);
-          var good = (pickLeft === gt.goodLeft);
-          st.floats.push({ x: st.cannonX, y: cannonY - 58, txt: gate.t + "  Sena " + before + " → " + st.army, col: good ? "#7dff7a" : "#ff8fb3", life: 1.1 });
-          beep(good ? 880 : 220, .09, "square", .035);
-          if (good) st.flash = 0.25;
+          var gained = st.army >= before;
+          senaFloat(st.cannonX, cannonY - 66, gate.t + "  Sena " + before + " → " + st.army, gained ? "#7dff7a" : "#ff8fb3", 19);
+          senaBoom(st.cannonX, cannonY - 30, gained ? "#7dff7a" : "#ff3d7f", gained ? 16 : 12, 130);
+          beep(gained ? 880 : 200, .1, "square", .04);
+          if (gained) st.flash = 0.22; else { st.shake = Math.max(st.shake, 5); senaVibrate(60); }
         }
       });
       st.gates = st.gates.filter(function (gt) { return gt.y < H + 60; });
-      // soldier stream: visual units capped, damage scales with army
-      st.spawnT -= dt;
-      var visualCap = Math.min(64, 10 + Math.floor(st.army / 4));
-      if (st.spawnT <= 0 && st.units.length < visualCap && st.army > 0) {
-        st.spawnT = 0.07;
-        st.units.push({ x: st.cannonX + (Math.random() - 0.5) * 26, y: cannonY - 26, vx: (Math.random() - 0.5) * 30, wob: Math.random() * 6.28 });
+
+      /* soldier stream — aim matters: they fly straight up from the cannon */
+      st.fireT -= dt;
+      var rate = (4.5 + Math.min(9, st.army / 22)) * (st.rapidT > 0 ? 1.9 : 1);
+      if (st.fireT <= 0 && st.army > 0 && st.stunT <= 0) {
+        st.fireT = 1 / rate; st.recoil = 1;
+        var streams = st.doubleT > 0 ? [-17, 17] : [0];
+        streams.forEach(function (off) {
+          st.units.push({ x: st.cannonX + off + (Math.random() - 0.5) * 9, y: cannonY - 34,
+            vx: (Math.random() - 0.5) * 16, wob: Math.random() * 6.28 });
+        });
+        if (st.units.length > 150) st.units.splice(0, st.units.length - 150);
       }
-      var dps = st.army > 0 ? (1.2 + Math.sqrt(st.army) * 1.9) : 0;
-      st.units.forEach(function (u) {
-        u.y -= H * 0.62 * dt; u.wob += dt * 10;
-        u.x += (W / 2 - u.x) * dt * 1.6 + Math.sin(u.wob) * 22 * dt + u.vx * dt;
-        if (!u.hit && u.y <= bossY + 30) { u.hit = true; }
-      });
-      var hits = st.units.filter(function (u) { return u.hit; }).length;
-      if (hits) { st.units = st.units.filter(function (u) { return !u.hit; }); }
-      st.bossHp -= dps * dt;
-      st.floats.forEach(function (f) { f.y -= 34 * dt; f.life -= dt; });
+      var dmg = 1.9 + Math.sqrt(st.army) * 0.23;
+      for (var ui = st.units.length - 1; ui >= 0; ui--) {
+        var u = st.units[ui];
+        u.y -= H * 0.88 * dt; u.wob += dt * 11; u.x += u.vx * dt + Math.sin(u.wob) * 7 * dt;
+        var dead = false;
+        for (var ei = st.enemies.length - 1; ei >= 0; ei--) {
+          var e = st.enemies[ei];
+          var ddx = u.x - e.x, ddy = u.y - e.y;
+          if (ddx * ddx + ddy * ddy < (e.r + 8) * (e.r + 8)) {
+            e.hp -= dmg; e.flash = 0.12; dead = true;
+            senaBoom(u.x, u.y, "#ffd84a", 3, 70);
+            if (e.hp <= 0) senaKillEnemy(e, ei);
+            break;
+          }
+        }
+        if (!dead && u.y <= bossY + 16 && Math.abs(u.x - W / 2) < 94) {
+          st.bossHp -= dmg * 1.15; dead = true;
+          senaBoom(u.x, bossY + 12, "#ffab40", 4, 90);
+          if (Math.random() < 0.10) st.shake = Math.max(st.shake, 2.5);
+        }
+        if (dead || u.y < 46) st.units.splice(ui, 1);
+      }
+      /* enemies advance; reaching the line costs hearts */
+      var danger = false;
+      for (var ej = st.enemies.length - 1; ej >= 0; ej--) {
+        var en = st.enemies[ej];
+        en.wob += dt * 6;
+        en.y += H * 0.060 * en.spd * (1 + st.elapsed * 0.007) * (st.frenzy ? 1.22 : 1) * dt;
+        en.x += Math.sin(en.wob) * 13 * dt;
+        en.x = Math.max(20, Math.min(W - 20, en.x));
+        if (en.flash > 0) en.flash -= dt;
+        if (en.y > lineY - 135) danger = true;
+        if (en.y >= lineY) {
+          st.enemies.splice(ej, 1);
+          var loss = en.type === "tank" ? 2 : 1;
+          st.fortHp -= loss; st.combo = 0; st.hurt = 0.55; st.shake = 9;
+          senaBoom(en.x, lineY, "#ff3d7f", 24, 190);
+          senaFloat(W / 2, lineY - 42, "💔 LINE TOOTI! -" + loss + " ❤️", "#ff5f9e", 22);
+          beep(140, .22, "sawtooth", .06); senaVibrate(120);
+        }
+      }
+      st.danger = danger;
+      /* boss shots vs cannon — dodge! */
+      for (var si = st.shots.length - 1; si >= 0; si--) {
+        var sh = st.shots[si];
+        sh.x += sh.vx * dt; sh.y += sh.vy * dt;
+        var cdx = sh.x - st.cannonX, cdy = sh.y - (cannonY + 4);
+        if (cdx * cdx + cdy * cdy < 36 * 36) {
+          st.shots.splice(si, 1);
+          var lost = Math.max(3, Math.floor(st.army * 0.15));
+          st.army = Math.max(0, st.army - lost); st.stunT = 0.85; st.combo = 0;
+          st.shake = 10; st.hurt = 0.5;
+          senaBoom(st.cannonX, cannonY, "#ff3d7f", 26, 200);
+          senaFloat(st.cannonX, cannonY - 72, "💥 TOOP PAR HAMLA! -" + lost + " sena", "#ff5f9e", 19);
+          beep(120, .25, "sawtooth", .06); senaVibrate(140);
+        } else if (sh.y > H + 24 || sh.x < -24 || sh.x > W + 24) st.shots.splice(si, 1);
+      }
+      /* powerups */
+      st.powerT -= dt;
+      if (st.powerT <= 0) { st.powerT = 12 + Math.random() * 5; senaDropPower(50 + Math.random() * (W - 100), 110); }
+      for (var pi = st.powerups.length - 1; pi >= 0; pi--) {
+        var pw = st.powerups[pi];
+        pw.wob += dt * 5; pw.y += H * 0.20 * dt; pw.x += Math.sin(pw.wob) * 16 * dt;
+        if (pw.y >= cannonY - 26 && Math.abs(pw.x - st.cannonX) < 46) {
+          st.powerups.splice(pi, 1);
+          if (pw.type === "rapid") { st.rapidT = 7; senaFloat(st.cannonX, cannonY - 76, "⚡ RAPID FIRE!", "#7dff7a", 22); }
+          else if (pw.type === "double") { st.doubleT = 9; senaFloat(st.cannonX, cannonY - 76, "🔥 DOUBLE TOOP!", "#7dff7a", 22); }
+          else if (pw.type === "heart") {
+            if (st.fortHp < st.fortMax) { st.fortHp++; senaFloat(st.cannonX, cannonY - 76, "❤️ +1 DIL!", "#ff8fb3", 22); }
+            else { st.army += 40; senaFloat(st.cannonX, cannonY - 76, "+40 SENA!", "#7dff7a", 22); }
+          } else { /* bomb */
+            var boomN = st.enemies.length;
+            st.enemies.slice().forEach(function (en2) { senaBoom(en2.x, en2.y, "#ffab40", 12, 180); });
+            st.kills += boomN; st.score += boomN * 15; st.enemies = [];
+            st.bossHp -= 60; st.shake = 13;
+            senaFloat(W / 2, H * 0.36, "💣 DHAMAKA! " + boomN + " dushman saaf!", "#ffab40", 24);
+            senaVibrate(160);
+          }
+          beep(990, .12, "triangle", .05);
+        } else if (pw.y > H + 30) st.powerups.splice(pi, 1);
+      }
+      /* particles + floats */
+      st.particles.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt; });
+      st.particles = st.particles.filter(function (p) { return p.life > 0; });
+      st.floats.forEach(function (f) { f.y -= 30 * dt; f.life -= dt; });
       st.floats = st.floats.filter(function (f) { return f.life > 0; });
-      if (st.flash > 0) st.flash -= dt;
       updateSenaHud();
-      if (st.bossHp <= 0) { finishSena(true); return; }
-      if (st.army <= 0) { finishSena(false, "Sena khatam ho gayi! Bure gate se bacho bro."); return; }
-      if (st.time <= 0) { finishSena(false, "Time khatam! Kila abhi bacha hai — zyada x2/x3 gate lo."); return; }
+      if (st.bossHp <= 0) { senaBoom(W / 2, 60, "#ffd84a", 60, 260); finishSena(true); return; }
+      if (st.fortHp <= 0) { finishSena(false, "Dushman line paar kar gaya, saare dil khatam!"); return; }
+      if (st.army <= 0) { finishSena(false, "Sena khatam ho gayi! Bure gate aur boss ke gole se bacho."); return; }
+      if (st.time <= 0) { finishSena(false, "Time khatam! Kila abhi bacha hai — x3 gate lo aur kila par nishana rakho."); return; }
     }
-    // ---- draw ----
-    var grad = cx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#3b2a7a"); grad.addColorStop(1, "#1b1038");
-    cx.fillStyle = grad; cx.fillRect(0, 0, W, H);
-    cx.strokeStyle = "rgba(255,216,74,.35)"; cx.setLineDash([8, 8]); cx.lineWidth = 3;
-    cx.beginPath(); cx.moveTo(W / 2, 0); cx.lineTo(W / 2, H); cx.stroke(); cx.setLineDash([]);
-    // boss fort
-    cx.fillStyle = "#7c2d12"; roundRect(cx, W / 2 - 86, 12, 172, 62, 14); cx.fill();
-    cx.strokeStyle = "#000"; cx.lineWidth = 3; cx.stroke();
-    cx.font = "900 30px sans-serif"; cx.textAlign = "center"; cx.fillText("🧾", W / 2 - 52, 56);
-    cx.fillStyle = "#fff"; cx.font = "900 15px sans-serif"; cx.fillText("TAX UNCLE KILA", W / 2 + 16, 38);
-    cx.fillStyle = "#2b1a57"; roundRect(cx, W / 2 - 70, 48, 140, 14, 7); cx.fill();
-    cx.fillStyle = "#ff3d7f"; roundRect(cx, W / 2 - 70, 48, 140 * Math.max(0, st.bossHp / st.bossMax), 14, 7); cx.fill();
-    cx.fillStyle = "#fff"; cx.font = "900 11px sans-serif";
+    /* ---- draw ---- */
+    cx.save();
+    if (st.shake > 0) cx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake);
+    var grad = cx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#46298f"); grad.addColorStop(0.55, "#2b1a57"); grad.addColorStop(1, "#160d33");
+    cx.fillStyle = grad; cx.fillRect(-16, -16, W + 32, H + 32);
+    cx.fillStyle = "rgba(255,255,255,.045)";
+    for (var lane = 0; lane < 4; lane++) if (lane % 2 === 0) cx.fillRect(lane * W / 4, 0, W / 4, H);
+    cx.strokeStyle = "rgba(255,216,74,.30)"; cx.setLineDash([8, 8]); cx.lineWidth = 3;
+    cx.beginPath(); cx.moveTo(W / 2, 96); cx.lineTo(W / 2, lineY); cx.stroke(); cx.setLineDash([]);
+    /* defence line */
+    cx.fillStyle = st.danger && Math.floor(st.elapsed * 4) % 2 === 0 ? "#ff3d7f" : "#ffd84a";
+    cx.fillRect(0, lineY, W, 5);
+    cx.font = "900 12px sans-serif"; cx.textAlign = "left"; cx.fillStyle = "#fff";
+    cx.fillText("🛡️ SHERU LINE " + "❤️".repeat(Math.max(0, st.fortHp)), 8, lineY - 8);
+    if (st.danger) {
+      cx.fillStyle = "#ff5f9e"; cx.font = "900 21px sans-serif"; cx.textAlign = "center";
+      cx.strokeStyle = "#000"; cx.lineWidth = 4;
+      cx.strokeText("⚠️ KHATRA!", W / 2, lineY - 30); cx.fillText("⚠️ KHATRA!", W / 2, lineY - 30);
+    }
+    /* boss fort */
+    var hpFrac = Math.max(0, st.bossHp / st.bossMax);
+    cx.fillStyle = "#5c1a0b"; roundRect(cx, W / 2 - 96, 10, 192, 70, 14); cx.fill();
+    cx.fillStyle = "#7c2d12"; roundRect(cx, W / 2 - 96, 10, 44, 70, 12); cx.fill(); roundRect(cx, W / 2 + 52, 10, 44, 70, 12); cx.fill();
+    cx.strokeStyle = "#000"; cx.lineWidth = 3; roundRect(cx, W / 2 - 96, 10, 192, 70, 14); cx.stroke();
+    if (hpFrac < 0.45) { cx.strokeStyle = "rgba(0,0,0,.75)"; cx.lineWidth = 2.5;
+      cx.beginPath(); cx.moveTo(W / 2 - 60, 14); cx.lineTo(W / 2 - 44, 40); cx.lineTo(W / 2 - 58, 66);
+      cx.moveTo(W / 2 + 40, 12); cx.lineTo(W / 2 + 56, 44); cx.stroke(); }
+    cx.font = "30px sans-serif"; cx.textAlign = "center"; cx.fillText("🧾", W / 2 - 62, 54);
+    cx.fillStyle = "#fff"; cx.font = "900 15px sans-serif"; cx.fillText("TAX UNCLE KILA", W / 2 + 18, 34);
+    cx.fillStyle = "#2b1a57"; roundRect(cx, W / 2 - 76, 46, 152, 16, 8); cx.fill();
+    cx.fillStyle = hpFrac > 0.35 ? "#ff3d7f" : "#ff1744"; roundRect(cx, W / 2 - 76, 46, 152 * hpFrac, 16, 8); cx.fill();
+    cx.fillStyle = "#fff"; cx.font = "900 12px sans-serif";
     cx.fillText(Math.max(0, Math.ceil(st.bossHp)) + " / " + st.bossMax, W / 2, 59);
-    // gates
+    /* gates */
     st.gates.forEach(function (gt) {
-      [["left", 8, W / 2 - 14], ["right", W / 2 + 6, W / 2 - 14]].forEach(function (side) {
-        var gate = gt[side[0]], x = side[1], w = side[2];
-        var good = (side[0] === "left") === gt.goodLeft;
-        cx.fillStyle = gt.applied ? "rgba(90,80,140,.55)" : (good ? "rgba(47,191,74,.82)" : "rgba(214,29,74,.82)");
-        roundRect(cx, x, gt.y, w, 44, 12); cx.fill();
-        cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.stroke();
-        cx.fillStyle = "#fff"; cx.font = "900 24px sans-serif"; cx.textAlign = "center";
-        cx.fillText(gate.t, x + w / 2, gt.y + 31);
+      var mid = W / 2 + gt.off;
+      [["left", 6, mid - 12], ["right", mid + 6, W - mid - 12]].forEach(function (side) {
+        var gate = gt[side[0]], x = side[1], w = Math.max(40, side[2]);
+        cx.fillStyle = gt.applied ? "rgba(90,80,140,.45)" : (gate.good ? "rgba(34,197,94,.88)" : "rgba(220,38,70,.90)");
+        roundRect(cx, x, gt.y, w, 46, 12); cx.fill();
+        cx.strokeStyle = gt.danger && !gt.applied ? "#ffd84a" : "#fff"; cx.lineWidth = gt.danger ? 4 : 3; cx.stroke();
+        cx.fillStyle = "#fff"; cx.font = "900 25px sans-serif"; cx.textAlign = "center";
+        cx.strokeStyle = "rgba(0,0,0,.55)"; cx.lineWidth = 4;
+        cx.strokeText(gate.t, x + w / 2, gt.y + 32); cx.fillText(gate.t, x + w / 2, gt.y + 32);
       });
+      if (gt.danger && !gt.applied) {
+        cx.fillStyle = "#ffd84a"; cx.font = "900 14px sans-serif"; cx.textAlign = "center";
+        cx.fillText("⚠️ DONO BURE — kam bura chuno!", W / 2, gt.y - 7);
+      }
     });
-    // units
+    /* enemies */
+    st.enemies.forEach(function (e) {
+      cx.fillStyle = e.flash > 0 ? "#ffffff" : (e.type === "tank" ? "#991b1b" : e.type === "fast" ? "#f97316" : "#dc2646");
+      cx.beginPath(); cx.arc(e.x, e.y, e.r, 0, 6.29); cx.fill();
+      cx.strokeStyle = "#000"; cx.lineWidth = 2.5; cx.stroke();
+      cx.font = Math.round(e.r * 1.15) + "px sans-serif"; cx.textAlign = "center";
+      cx.fillText(e.type === "tank" ? "👹" : e.type === "fast" ? "🦟" : "🧾", e.x, e.y + e.r * 0.42);
+      if (e.hp < e.maxHp) {
+        cx.fillStyle = "rgba(0,0,0,.6)"; cx.fillRect(e.x - e.r, e.y - e.r - 9, e.r * 2, 5);
+        cx.fillStyle = "#7dff7a"; cx.fillRect(e.x - e.r, e.y - e.r - 9, e.r * 2 * Math.max(0, e.hp / e.maxHp), 5);
+      }
+    });
+    /* boss shots */
+    st.shots.forEach(function (sh) {
+      cx.fillStyle = "#ff1744"; cx.beginPath(); cx.arc(sh.x, sh.y, sh.r, 0, 6.29); cx.fill();
+      cx.strokeStyle = "#ffd84a"; cx.lineWidth = 3; cx.stroke();
+      cx.font = "13px sans-serif"; cx.textAlign = "center"; cx.fillText("💣", sh.x, sh.y + 5);
+    });
+    /* powerups */
+    var pwIcon = { rapid: "⚡", double: "🔥", bomb: "💣", heart: "❤️" };
+    st.powerups.forEach(function (pw) {
+      cx.fillStyle = "rgba(255,216,74,.92)"; cx.beginPath(); cx.arc(pw.x, pw.y, 19, 0, 6.29); cx.fill();
+      cx.strokeStyle = "#000"; cx.lineWidth = 3; cx.stroke();
+      cx.font = "21px sans-serif"; cx.textAlign = "center"; cx.fillText(pwIcon[pw.type], pw.x, pw.y + 8);
+    });
+    /* soldiers */
     st.units.forEach(function (u) {
-      cx.fillStyle = "#ffd84a"; cx.beginPath(); cx.arc(u.x, u.y, 7, 0, 6.29); cx.fill();
+      cx.fillStyle = "#ffd84a"; cx.beginPath(); cx.arc(u.x, u.y, 7.5, 0, 6.29); cx.fill();
       cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.stroke();
       cx.font = "11px sans-serif"; cx.textAlign = "center"; cx.fillText("🦁", u.x, u.y + 4);
     });
-    // cannon
-    if (st.flash > 0) { cx.fillStyle = "rgba(125,255,122,.18)"; cx.fillRect(0, 0, W, H); }
-    cx.fillStyle = "#24164d"; roundRect(cx, st.cannonX - 34, cannonY - 6, 68, 44, 14); cx.fill();
-    cx.strokeStyle = "#ffd84a"; cx.lineWidth = 3; cx.stroke();
-    cx.font = "30px sans-serif"; cx.textAlign = "center"; cx.fillText("🦁", st.cannonX, cannonY + 28);
-    cx.fillStyle = "#ffe14a"; roundRect(cx, st.cannonX - 30, cannonY + 40, 60, 24, 12); cx.fill();
+    /* particles */
+    st.particles.forEach(function (p) {
+      cx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+      cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.29); cx.fill();
+    });
+    cx.globalAlpha = 1;
+    if (st.flash > 0) { cx.fillStyle = "rgba(125,255,122,.16)"; cx.fillRect(0, 0, W, H); }
+    if (st.hurt > 0) {
+      var vg = cx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, H * 0.72);
+      vg.addColorStop(0, "rgba(255,0,60,0)"); vg.addColorStop(1, "rgba(255,0,60," + Math.min(0.55, st.hurt) + ")");
+      cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+    }
+    /* cannon */
+    var rec = Math.max(0, st.recoil) * 4;
+    cx.fillStyle = "#3b2a7a"; roundRect(cx, st.cannonX - 9, cannonY - 38 + rec, 18, 34, 7); cx.fill();
+    cx.strokeStyle = "#ffd84a"; cx.lineWidth = 2.5; cx.stroke();
+    if (st.doubleT > 0) { cx.fillStyle = "#3b2a7a"; roundRect(cx, st.cannonX - 26, cannonY - 34 + rec, 13, 30, 6); cx.fill(); roundRect(cx, st.cannonX + 13, cannonY - 34 + rec, 13, 30, 6); cx.fill(); }
+    cx.fillStyle = st.stunT > 0 ? "#6b5b95" : "#24164d"; roundRect(cx, st.cannonX - 36, cannonY - 8, 72, 46, 15); cx.fill();
+    cx.strokeStyle = st.rapidT > 0 ? "#7dff7a" : "#ffd84a"; cx.lineWidth = 3.5; cx.stroke();
+    cx.font = "31px sans-serif"; cx.textAlign = "center"; cx.fillText(st.stunT > 0 ? "😵" : "🦁", st.cannonX, cannonY + 29);
+    cx.fillStyle = "#ffe14a"; roundRect(cx, st.cannonX - 33, cannonY + 40, 66, 24, 12); cx.fill();
     cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.stroke();
     cx.fillStyle = "#000"; cx.font = "900 15px sans-serif"; cx.fillText("🪖 " + Math.floor(st.army), st.cannonX, cannonY + 57);
+    if (st.combo >= 5) {
+      cx.fillStyle = "#ffd84a"; cx.font = "900 20px sans-serif"; cx.textAlign = "right";
+      cx.strokeStyle = "#000"; cx.lineWidth = 4;
+      cx.strokeText("🔥 x" + st.combo, W - 10, 112); cx.fillText("🔥 x" + st.combo, W - 10, 112);
+    }
+    if (st.rapidT > 0 || st.doubleT > 0) {
+      cx.fillStyle = "#7dff7a"; cx.font = "900 14px sans-serif"; cx.textAlign = "left";
+      cx.fillText((st.rapidT > 0 ? "⚡" + Math.ceil(st.rapidT) + "s " : "") + (st.doubleT > 0 ? "🔥" + Math.ceil(st.doubleT) + "s" : ""), 8, 112);
+    }
     st.floats.forEach(function (f) {
       cx.globalAlpha = Math.max(0, Math.min(1, f.life));
-      cx.fillStyle = f.col; cx.font = "900 19px sans-serif"; cx.textAlign = "center";
+      cx.fillStyle = f.col; cx.font = "900 " + f.size + "px sans-serif"; cx.textAlign = "center";
       cx.strokeStyle = "#000"; cx.lineWidth = 4; cx.strokeText(f.txt, f.x, f.y); cx.fillText(f.txt, f.x, f.y);
       cx.globalAlpha = 1;
     });
+    cx.restore();
     senaRaf = requestAnimationFrame(senaLoop);
   }
   function roundRect(cx, x, y, w, h, r) {
@@ -2325,19 +2586,20 @@ var CONFIG = {
     setTimeout(function () {
       closeSena(); showScreen("mission");
       if (won) {
-        var reward = Math.max(350, baseIps() * (140 + st.level * 25)) + st.best * 2;
-        trackDaily("senaWins", 1); confetti(); chime();
+        var reward = Math.max(350, baseIps() * (140 + st.level * 25)) + st.best * 2 + st.kills * 3 + st.bestCombo * 10;
+        trackDaily("senaWins", 1); confetti(); chime(); senaVibrate([60, 40, 90]);
         rewardModal("KILA TOOT GAYA! 🏰", reward, C.LOOKS[S.look].img,
-          "Level " + st.level + " jeet gaye! Best sena: " + st.best + " · Agla Level " + (st.level + 1) + " aur mushkil hoga.");
+          "Level " + st.level + " jeet gaye! Dushman maare: <b>" + st.kills + "</b> · Best combo: <b>x" + st.bestCombo + "</b> · Best sena: " + st.best + "<br>Agla Level " + (st.level + 1) + " aur mushkil hoga.");
       } else {
-        modal({ title: "KILA BACHA GAYA!", text: (reason || "Phir try karo bro.") + "<br>Best sena: <b>" + st.best + "</b> · Level " + st.level, btns: [{ t: "OK" }] });
+        modal({ title: "KILA BACHA GAYA!", text: (reason || "Phir try karo bro.") + "<br>Dushman maare: <b>" + st.kills + "</b> · Best combo: <b>x" + st.bestCombo + "</b> · Best sena: <b>" + st.best + "</b> · Level " + st.level, btns: [{ t: "OK" }] });
       }
       renderMissions();
     }, 350);
   }
   $("senaClose").onclick = function () { closeSena(); showScreen("mission"); };
 
-  /* ===== New mini-game: Ilaka Kabza (trail territory) ===== */
+  /* ===== Mini-game v2: Ilaka Kabza (Paper.io-inspired, original) =====
+     Aggressive hunter bots, boost with meter, kill bonuses, live leaderboard. */
   var kabzaState = null, kabzaRaf = 0;
   var KABZA_COLS = 34, KABZA_ROWS = 50;
   function openKabza() {
@@ -2347,6 +2609,20 @@ var CONFIG = {
   }
   function closeKabza() { cancelAnimationFrame(kabzaRaf); kabzaRaf = 0; kabzaState = null; $("kabzaGame").classList.remove("show"); }
   function kabzaIdx(x, y) { return y * KABZA_COLS + x; }
+  function kabzaFloat(x, y, txt, col, size) {
+    if (!kabzaState) return;
+    kabzaState.floats.push({ x: x, y: y, txt: txt, col: col || "#fff", size: size || 19, life: 1.3 });
+    if (kabzaState.floats.length > 12) kabzaState.floats.shift();
+  }
+  function kabzaBoom(gx, gy, col, n) {
+    var st = kabzaState; if (!st) return;
+    var cw = st.W / KABZA_COLS, ch = st.H / KABZA_ROWS;
+    for (var i = 0; i < (n || 14); i++) {
+      var a = Math.random() * 6.28, v = 60 + Math.random() * 150;
+      st.particles.push({ x: gx * cw, y: gy * ch, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: 0.5 + Math.random() * 0.4, col: col, r: 2 + Math.random() * 3.5 });
+    }
+    if (st.particles.length > 240) st.particles.splice(0, st.particles.length - 240);
+  }
   function startKabza() {
     var cv = $("kabzaCv"), wrap = cv.parentNode;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2355,30 +2631,50 @@ var CONFIG = {
     var cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var owner = new Int8Array(KABZA_COLS * KABZA_ROWS);
     var trail = new Int8Array(KABZA_COLS * KABZA_ROWS);
+    var trailAge = new Int32Array(KABZA_COLS * KABZA_ROWS);
     var defs = [
-      { name: "Tum (Sheru)", col: "#ffd84a", dark: "#d99a00", sx: 8, sy: 42 },
-      { name: "Raju", col: "#ff5f9e", dark: "#c2185b", sx: 26, sy: 42 },
-      { name: "Pinki", col: "#4dd0e1", dark: "#00838f", sx: 8, sy: 8 },
-      { name: "Bunty", col: "#7dff7a", dark: "#2e7d32", sx: 26, sy: 8 },
-      { name: "Guddu", col: "#b388ff", dark: "#6a1b9a", sx: 17, sy: 25 },
-      { name: "Chintu", col: "#ffab40", dark: "#e65100", sx: 17, sy: 44 }
+      { name: "Tum (Sheru)", col: "#ffd84a", dark: "#d99a00", sx: 8, sy: 42, hunter: false },
+      { name: "Raju", col: "#ff5f9e", dark: "#c2185b", sx: 26, sy: 42, hunter: true },
+      { name: "Pinki", col: "#4dd0e1", dark: "#00838f", sx: 8, sy: 8, hunter: false },
+      { name: "Bunty", col: "#7dff7a", dark: "#2e7d32", sx: 26, sy: 8, hunter: true },
+      { name: "Guddu", col: "#b388ff", dark: "#6a1b9a", sx: 17, sy: 14, hunter: false },
+      { name: "Chintu", col: "#ffab40", dark: "#e65100", sx: 29, sy: 25, hunter: true }
     ];
     var players = defs.map(function (d, i) {
       for (var y = d.sy - 2; y <= d.sy + 2; y++) for (var x = d.sx - 2; x <= d.sx + 2; x++)
         if (x >= 0 && y >= 0 && x < KABZA_COLS && y < KABZA_ROWS) owner[kabzaIdx(x, y)] = i + 1;
       return { id: i + 1, name: d.name, col: d.col, dark: d.dark, x: d.sx + 0.5, y: d.sy + 0.5,
-        cx: d.sx, cy: d.sy, angle: -Math.PI / 2 + i, target: -Math.PI / 2 + i,
-        alive: true, trailLen: 0, homeX: d.sx, homeY: d.sy, think: Math.random() * 2, respawn: 0, isUser: i === 0 };
+        cx: d.sx, cy: d.sy, angle: -Math.PI / 2 + i * 1.1, target: -Math.PI / 2 + i * 1.1,
+        alive: true, trailLen: 0, homeX: d.sx, homeY: d.sy, think: Math.random() * 0.5,
+        respawn: 0, isUser: i === 0, hunter: d.hunter, kills: 0, wx: -1, wy: -1,
+        bold: 9 + Math.random() * 7, boost: 100, boosting: false, trailSeq: 0 };
     });
-    kabzaState = { cv: cv, cx: cx, W: W, H: H, owner: owner, trail: trail, players: players,
-      time: 60, last: 0, done: false, drag: null, msg: "", msgT: 0 };
-    cv.onpointerdown = function (e) { kabzaState.drag = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} };
-    cv.onpointermove = function (e) {
-      var st = kabzaState; if (!st || !st.drag) return;
-      var dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y;
-      if (dx * dx + dy * dy > 100) { st.players[0].target = Math.atan2(dy, dx); st.drag = { x: e.clientX, y: e.clientY }; }
+    kabzaState = { cv: cv, cx: cx, W: W, H: H, owner: owner, trail: trail, trailAge: trailAge, trailSeq: 0, players: players,
+      time: 60, elapsed: 0, last: 0, done: false, drag: null, msg: "", msgT: 0,
+      floats: [], particles: [], shake: 0, frenzy: false, milestones: {}, myPct: 0, myRank: 6, counts: null };
+    cv.onpointerdown = function (e) {
+      if (!kabzaState) return;
+      if (e.isPrimary === false) { kabzaState.players[0].boosting = true; return; }
+      kabzaState.drag = { x: e.clientX, y: e.clientY };
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     };
-    cv.onpointerup = cv.onpointercancel = function () { if (kabzaState) kabzaState.drag = null; };
+    cv.onpointermove = function (e) {
+      var st = kabzaState; if (!st || !st.drag || e.isPrimary === false) return;
+      var dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y;
+      if (dx * dx + dy * dy > 64) { st.players[0].target = Math.atan2(dy, dx); st.drag = { x: e.clientX, y: e.clientY }; }
+    };
+    cv.onpointerup = cv.onpointercancel = function (e) {
+      if (!kabzaState) return;
+      if (e.isPrimary === false) kabzaState.players[0].boosting = false;
+      else kabzaState.drag = null;
+    };
+    var boostBtn = $("kabzaBoost");
+    if (boostBtn) {
+      boostBtn.onpointerdown = function (e) { e.preventDefault(); if (kabzaState) kabzaState.players[0].boosting = true; };
+      boostBtn.onpointerup = boostBtn.onpointerleave = boostBtn.onpointercancel = function () { if (kabzaState) kabzaState.players[0].boosting = false; };
+    }
+    kabzaFloat(W / 2, H * 0.4, "ILAKA KABZA SHURU!", "#ffd84a", 26);
+    kabzaFloat(W / 2, H * 0.4 + 30, "Shikari bot tumhari lakeer ke peeche hain!", "#ff8fb3", 15);
     updateKabzaHud();
     cancelAnimationFrame(kabzaRaf);
     kabzaRaf = requestAnimationFrame(kabzaLoop);
@@ -2386,6 +2682,7 @@ var CONFIG = {
   function kabzaCounts() {
     var st = kabzaState, counts = st.players.map(function () { return 0; });
     for (var i = 0; i < st.owner.length; i++) if (st.owner[i] > 0) counts[st.owner[i] - 1]++;
+    st.counts = counts;
     return counts;
   }
   function updateKabzaHud() {
@@ -2395,77 +2692,176 @@ var CONFIG = {
     var rank = 1 + counts.filter(function (c, i) { return i > 0 && c > counts[0]; }).length;
     st.myPct = pct; st.myRank = rank;
     $("kabzaPct").textContent = "Ilaka " + pct.toFixed(1) + "%";
-    $("kabzaRank").textContent = "Rank #" + rank + "/6";
+    $("kabzaRank").textContent = (rank === 1 ? "👑 Rank #1" : "Rank #" + rank) + "/6";
     $("kabzaTime").textContent = "⏱ " + Math.max(0, Math.ceil(st.time));
+    if (st.players[0].alive) {
+      [5, 10, 15, 20, 30].forEach(function (m) {
+        if (pct >= m && !st.milestones[m]) {
+          st.milestones[m] = true;
+          kabzaFloat(st.W / 2, st.H * 0.3, "🎉 " + m + "% ILAKA!", "#ffd84a", 26);
+          beep(1040, .12, "triangle", .05);
+        }
+      });
+    }
   }
-  function kabzaKill(p, byUser) {
+  function kabzaKill(p, killer) {
     var st = kabzaState; if (!p.alive) return;
-    p.alive = false; p.respawn = 3; p.trailLen = 0;
+    var hx = p.x, hy = p.y;
+    p.alive = false; p.respawn = 2.0; p.trailLen = 0; p.boosting = false;
     for (var i = 0; i < st.owner.length; i++) {
       if (st.owner[i] === p.id) st.owner[i] = 0;
       if (st.trail[i] === p.id) st.trail[i] = 0;
     }
-    if (p.isUser) { finishKabza(false, "Tumhari lakeer kat gayi!"); return; }
-    st.msg = (byUser ? "💥 Tumne " + p.name + " ki lakeer kaat di!" : "💥 " + p.name + " out ho gaya!");
-    st.msgT = 2;
-    beep(520, .08, "square", .03);
+    kabzaBoom(hx, hy, p.col, 26);
+    if (killer && killer !== p) killer.kills++;
+    if (p.isUser) {
+      st.shake = 12;
+      try { if (navigator.vibrate) navigator.vibrate(180); } catch (e) {}
+      finishKabza(false, killer && !killer.isUser ? killer.name + " ne tumhari lakeer kaat di!" : "Tumhari lakeer kat gayi!");
+      return;
+    }
+    if (killer && killer.isUser) {
+      var me = st.players[0];
+      me.boost = Math.min(100, me.boost + 45);
+      kabzaFloat(st.W / 2, st.H * 0.32, "💥 KILL! " + p.name + " out! +bonus", "#7dff7a", 23);
+      st.shake = Math.max(st.shake, 6);
+      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+      beep(880, .1, "square", .05); setTimeout(function () { beep(1320, .12, "square", .04); }, 80);
+    } else {
+      st.msg = "💥 " + p.name + " out ho gaya!"; st.msgT = 2;
+      beep(520, .08, "square", .03);
+    }
   }
   function kabzaCapture(p) {
     var st = kabzaState, C = KABZA_COLS, R = KABZA_ROWS;
+    var before = 0, i;
+    for (i = 0; i < C * R; i++) if (st.owner[i] === p.id) before++;
     var seen = new Uint8Array(C * R), stack = [];
-    function wall(x, y) { var i = kabzaIdx(x, y); return st.owner[i] === p.id || st.trail[i] === p.id; }
+    function wall(x, y) { var j = kabzaIdx(x, y); return st.owner[j] === p.id || st.trail[j] === p.id; }
     for (var x = 0; x < C; x++) { stack.push([x, 0]); stack.push([x, R - 1]); }
     for (var y = 0; y < R; y++) { stack.push([0, y]); stack.push([C - 1, y]); }
     while (stack.length) {
       var cur = stack.pop(), cxp = cur[0], cyp = cur[1];
       if (cxp < 0 || cyp < 0 || cxp >= C || cyp >= R) continue;
-      var i = kabzaIdx(cxp, cyp);
-      if (seen[i] || wall(cxp, cyp)) continue;
-      seen[i] = 1;
+      var idx = kabzaIdx(cxp, cyp);
+      if (seen[idx] || wall(cxp, cyp)) continue;
+      seen[idx] = 1;
       stack.push([cxp + 1, cyp], [cxp - 1, cyp], [cxp, cyp + 1], [cxp, cyp - 1]);
     }
     for (var j = 0; j < C * R; j++) {
       if (st.trail[j] === p.id) { st.owner[j] = p.id; st.trail[j] = 0; }
       else if (!seen[j] && st.owner[j] !== p.id) st.owner[j] = p.id;
     }
-    p.trailLen = 0;
-    // a bot whose head got swallowed is out
-    st.players.forEach(function (q) {
-      if (q !== p && q.alive && st.owner[kabzaIdx(q.cx, q.cy)] === p.id && st.trail[kabzaIdx(q.cx, q.cy)] !== q.id) kabzaKill(q, p.isUser);
+    p.trailLen = 0; p.wx = -1;
+    var after = 0;
+    for (i = 0; i < C * R; i++) if (st.owner[i] === p.id) after++;
+    var gainedPct = (after - before) / (C * R) * 100;
+    /* heads swallowed by the capture are out */
+    st.players.slice().forEach(function (q) {
+      if (q !== p && q.alive && st.owner[kabzaIdx(q.cx, q.cy)] === p.id && st.trail[kabzaIdx(q.cx, q.cy)] !== q.id) kabzaKill(q, p);
     });
-    if (p.isUser) { beep(760, .06, "triangle", .035); updateKabzaHud(); }
+    if (p.isUser && !st.done) {
+      p.boost = Math.min(100, p.boost + 28);
+      if (gainedPct >= 1.2) kabzaFloat(st.W / 2, st.H * 0.36, "+" + gainedPct.toFixed(1) + "% ILAKA!", "#7dff7a", 22);
+      kabzaBoom(p.x, p.y, "#ffd84a", 16);
+      beep(760, .07, "triangle", .04);
+      updateKabzaHud();
+    }
   }
   function kabzaEnterCell(p, nx, ny) {
     var st = kabzaState;
-    if (nx < 0 || ny < 0 || nx >= KABZA_COLS || ny >= KABZA_ROWS) { kabzaKill(p, false); return; }
+    if (nx < 0 || ny < 0 || nx >= KABZA_COLS || ny >= KABZA_ROWS) { kabzaKill(p, null); return; }
     var i = kabzaIdx(nx, ny);
     var trailOwner = st.trail[i];
-    if (trailOwner === p.id) { kabzaKill(p, false); return; }
+    if (trailOwner === p.id) {
+      if (p.trailSeq - st.trailAge[i] > 16) { kabzaKill(p, null); return; }
+      p.cx = nx; p.cy = ny; return; /* fresh own trail from a tight turn: grace, no death */
+    }
     if (trailOwner > 0) {
-      var victim = st.players[trailOwner - 1];
-      kabzaKill(victim, p.isUser);
+      kabzaKill(st.players[trailOwner - 1], p);
       if (st.done) return;
     }
     p.cx = nx; p.cy = ny;
     if (st.owner[i] === p.id) {
       if (p.trailLen > 0) kabzaCapture(p);
     } else {
-      if (st.trail[i] !== p.id) { st.trail[i] = p.id; p.trailLen++; }
+      if (st.trail[i] !== p.id) { st.trail[i] = p.id; st.trailAge[i] = ++p.trailSeq; p.trailLen++; }
     }
   }
+  function kabzaNearestTrailCell(victim, fromX, fromY) {
+    var st = kabzaState, best = null, bestD = 1e9;
+    for (var y = 0; y < KABZA_ROWS; y++) for (var x = 0; x < KABZA_COLS; x++) {
+      if (st.trail[kabzaIdx(x, y)] === victim.id) {
+        var d = (x - fromX) * (x - fromX) + (y - fromY) * (y - fromY);
+        if (d < bestD) { bestD = d; best = { x: x + 0.5, y: y + 0.5, d: Math.sqrt(d) }; }
+      }
+    }
+    return best;
+  }
+  function kabzaNearestOwnCell(p) {
+    var st = kabzaState, best = null, bestD = 1e9;
+    for (var y = 0; y < KABZA_ROWS; y += 1) for (var x = 0; x < KABZA_COLS; x += 1) {
+      if (st.owner[kabzaIdx(x, y)] === p.id) {
+        var d = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y);
+        if (d < bestD) { bestD = d; best = { x: x + 0.5, y: y + 0.5 }; }
+      }
+    }
+    return best || { x: p.homeX + 0.5, y: p.homeY + 0.5 };
+  }
   function kabzaBotThink(p, dt) {
-    var st = kabzaState;
+    var st = kabzaState, me = st.players[0];
     p.think -= dt;
+    /* danger reflex: if a hunter is close to my trail, run home NOW */
+    if (p.trailLen > 3) {
+      var threat = null;
+      st.players.forEach(function (q) {
+        if (q !== p && q.alive) {
+          var d = Math.hypot(q.x - p.x, q.y - p.y);
+          if (d < 7) threat = q;
+        }
+      });
+      if (threat) {
+        var home = kabzaNearestOwnCell(p);
+        p.target = Math.atan2(home.y - p.y, home.x - p.x);
+        return;
+      }
+    }
     if (p.think > 0) return;
-    p.think = 0.7 + Math.random() * 1.1;
-    if (p.trailLen > 16) {
-      // head back toward own territory centre-ish (home)
-      p.target = Math.atan2(p.homeY + 0.5 - p.y, p.homeX + 0.5 - p.x) + (Math.random() - 0.5) * 0.5;
-    } else {
-      p.target = p.angle + (Math.random() - 0.5) * 2.2;
-      // steer away from walls
-      if (p.x < 5) p.target = 0; else if (p.x > KABZA_COLS - 5) p.target = Math.PI;
-      else if (p.y < 5) p.target = Math.PI / 2; else if (p.y > KABZA_ROWS - 5) p.target = -Math.PI / 2;
+    p.think = 0.32 + Math.random() * 0.25;
+
+    /* 1) HUNT: user outside territory is prey — hunters always, others if close.
+          Rank #1 user = everyone hunts. Also hunt other bots with long trails. */
+    var userHuntable = me.alive && me.trailLen > 7 && st.elapsed > 6;
+    var distUser = Math.hypot(me.x - p.x, me.y - p.y);
+    var wantUser = userHuntable && distUser < 24 && (p.hunter || distUser < 15 || st.myRank === 1);
+    if (wantUser && p.trailLen < 22) {
+      var cell = kabzaNearestTrailCell(me, p.x, p.y);
+      if (cell) { p.target = Math.atan2(cell.y - p.y, cell.x - p.x); return; }
+    }
+    /* 2) RETURN when the loop is big enough (bold bots push further) */
+    if (p.trailLen > p.bold) {
+      var home2 = kabzaNearestOwnCell(p);
+      p.target = Math.atan2(home2.y - p.y, home2.x - p.x);
+      return;
+    }
+    /* 3) EXPAND toward a waypoint well outside own territory;
+          passive user territory is a target for encirclement */
+    if (p.wx < 0 || Math.hypot(p.wx - p.x, p.wy - p.y) < 2.5) {
+      if (p.hunter && me.alive && me.trailLen === 0 && Math.random() < 0.4) {
+        p.wx = Math.max(2, Math.min(KABZA_COLS - 3, me.x + (Math.random() - 0.5) * 14));
+        p.wy = Math.max(2, Math.min(KABZA_ROWS - 3, me.y + (Math.random() - 0.5) * 14));
+      } else {
+        var ang = Math.random() * 6.28, dist = 8 + Math.random() * 7;
+        p.wx = Math.max(2, Math.min(KABZA_COLS - 3, p.homeX + Math.cos(ang) * dist));
+        p.wy = Math.max(2, Math.min(KABZA_ROWS - 3, p.homeY + Math.sin(ang) * dist));
+      }
+    }
+    p.target = Math.atan2(p.wy - p.y, p.wx - p.x);
+    /* avoid walls + own trail lookahead */
+    var lx = Math.floor(p.x + Math.cos(p.target) * 2.2), ly = Math.floor(p.y + Math.sin(p.target) * 2.2);
+    if (lx < 1 || ly < 1 || lx >= KABZA_COLS - 1 || ly >= KABZA_ROWS - 1 ||
+        (lx >= 0 && ly >= 0 && lx < KABZA_COLS && ly < KABZA_ROWS && st.trail[kabzaIdx(lx, ly)] === p.id)) {
+      p.target += (Math.random() < 0.5 ? 1 : -1) * (1.1 + Math.random() * 0.7);
     }
   }
   function kabzaLoop(ts) {
@@ -2476,8 +2872,20 @@ var CONFIG = {
     var W = st.W, H = st.H, cx = st.cx;
     var cw = W / KABZA_COLS, ch = H / KABZA_ROWS;
     if (dt > 0) {
-      st.time -= dt;
+      st.time -= dt; st.elapsed += dt;
+      if (!st.frenzy && st.time <= 10) {
+        st.frenzy = true;
+        kabzaFloat(W / 2, H * 0.3, "⚠️ AAKHRI 10 SECOND — BOT TEZ!", "#ff5f9e", 22);
+        beep(300, .18, "sawtooth", .05);
+      }
       if (st.msgT > 0) st.msgT -= dt;
+      if (st.shake > 0) st.shake = Math.max(0, st.shake - dt * 26);
+      var me = st.players[0];
+      /* boost meter */
+      if (me.alive) {
+        if (me.boosting && me.boost > 0) me.boost = Math.max(0, me.boost - 34 * dt);
+        else if (st.owner[kabzaIdx(me.cx, me.cy)] === me.id) me.boost = Math.min(100, me.boost + 9 * dt);
+      }
       st.players.forEach(function (p) {
         if (st.done) return;
         if (!p.alive) {
@@ -2489,19 +2897,34 @@ var CONFIG = {
                 var ii = kabzaIdx(x, y); if (!st.trail[ii]) st.owner[ii] = p.id;
               }
               p.x = rx + 0.5; p.y = ry + 0.5; p.cx = rx; p.cy = ry; p.homeX = rx; p.homeY = ry;
-              p.alive = true; p.trailLen = 0;
+              p.alive = true; p.trailLen = 0; p.wx = -1;
+              kabzaBoom(p.x, p.y, p.col, 12);
             }
           }
           return;
         }
-        if (!p.isUser) kabzaBotThink(p, dt);
-        // turn smoothly toward target
+        if (!p.isUser) {
+          kabzaBotThink(p, dt);
+          /* survival steering: never drive into a wall or own old trail */
+          var ax = Math.floor(p.x + Math.cos(p.target) * 1.7), ay = Math.floor(p.y + Math.sin(p.target) * 1.7);
+          var blocked = ax < 1 || ay < 1 || ax >= KABZA_COLS - 1 || ay >= KABZA_ROWS - 1 ||
+            (ax >= 0 && ay >= 0 && ax < KABZA_COLS && ay < KABZA_ROWS &&
+             st.trail[kabzaIdx(ax, ay)] === p.id && p.trailSeq - st.trailAge[kabzaIdx(ax, ay)] > 16);
+          if (blocked) {
+            var home3 = kabzaNearestOwnCell(p);
+            var toHome = Math.atan2(home3.y - p.y, home3.x - p.x);
+            p.target = (p.trailLen > 0) ? toHome : p.angle + (Math.random() < 0.5 ? 1.6 : -1.6);
+          }
+        }
         var diff = p.target - p.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        p.angle += Math.max(-3.4 * dt, Math.min(3.4 * dt, diff));
-        var speed = p.isUser ? 10.5 : 8.6;
-        var steps = 3;
+        var turn = p.isUser ? 5.2 : 4.4;
+        p.angle += Math.max(-turn * dt, Math.min(turn * dt, diff));
+        var speed;
+        if (p.isUser) speed = (p.boosting && p.boost > 0) ? 15.6 : 10.9;
+        else speed = (9.5 + (p.hunter ? 0.5 : 0)) * (st.frenzy ? 1.16 : 1);
+        var steps = 4;
         for (var sstep = 0; sstep < steps && p.alive && !st.done; sstep++) {
           p.x += Math.cos(p.angle) * speed * dt / steps;
           p.y += Math.sin(p.angle) * speed * dt / steps;
@@ -2510,32 +2933,104 @@ var CONFIG = {
         }
       });
       if (st.done) return;
+      st.particles.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt; });
+      st.particles = st.particles.filter(function (p) { return p.life > 0; });
+      st.floats.forEach(function (f) { f.y -= 28 * dt; f.life -= dt; });
+      st.floats = st.floats.filter(function (f) { return f.life > 0; });
       updateKabzaHud();
       if (st.time <= 0) { finishKabza(true); return; }
     }
-    // ---- draw ----
-    cx.fillStyle = "#24164d"; cx.fillRect(0, 0, W, H);
+    /* ---- draw ---- */
+    cx.save();
+    if (st.shake > 0) cx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake);
+    cx.fillStyle = "#1d1240"; cx.fillRect(-14, -14, W + 28, H + 28);
+    cx.fillStyle = "rgba(255,255,255,.035)";
+    for (var gy = 0; gy < KABZA_ROWS; gy += 2) for (var gx = 0; gx < KABZA_COLS; gx += 2)
+      cx.fillRect(gx * cw, gy * ch, cw, ch);
     for (var y = 0; y < KABZA_ROWS; y++) for (var x = 0; x < KABZA_COLS; x++) {
       var i = kabzaIdx(x, y), o = st.owner[i], t = st.trail[i];
       if (o > 0) { cx.fillStyle = st.players[o - 1].dark; cx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5); }
-      if (t > 0) { cx.fillStyle = st.players[t - 1].col; cx.fillRect(x * cw + cw * 0.18, y * ch + ch * 0.18, cw * 0.64, ch * 0.64); }
+      if (t > 0) {
+        var tp = st.players[t - 1];
+        var fat = tp.isUser && tp.boosting && tp.boost > 0;
+        cx.fillStyle = tp.col;
+        if (fat) cx.fillRect(x * cw - cw * 0.22, y * ch - ch * 0.22, cw * 1.44, ch * 1.44);
+        else cx.fillRect(x * cw + cw * 0.16, y * ch + ch * 0.16, cw * 0.68, ch * 0.68);
+      }
     }
+    /* hunter warning: red ring on bots hunting the user */
+    var meP = st.players[0];
     st.players.forEach(function (p) {
       if (!p.alive) return;
-      var px = p.x * cw, py = p.y * ch, r = Math.max(9, cw * 0.85);
+      var px = p.x * cw, py = p.y * ch, r = Math.max(10, cw * 0.92);
+      var hunting = !p.isUser && p.hunter && meP.alive && meP.trailLen > 3;
+      if (hunting && Math.floor(st.elapsed * 5) % 2 === 0) {
+        cx.strokeStyle = "#ff1744"; cx.lineWidth = 3.5;
+        cx.beginPath(); cx.arc(px, py, r + 6, 0, 6.29); cx.stroke();
+      }
+      if (p.isUser && p.boosting && p.boost > 0) {
+        cx.fillStyle = "rgba(255,216,74,.45)";
+        cx.beginPath(); cx.arc(px - Math.cos(p.angle) * r * 1.5, py - Math.sin(p.angle) * r * 1.5, r * 0.75, 0, 6.29); cx.fill();
+      }
       cx.fillStyle = p.col; cx.beginPath(); cx.arc(px, py, r, 0, 6.29); cx.fill();
-      cx.strokeStyle = "#000"; cx.lineWidth = 2.5; cx.stroke();
-      cx.font = Math.round(r * 1.25) + "px sans-serif"; cx.textAlign = "center";
-      cx.fillText(p.isUser ? "🦁" : "🐾", px, py + r * 0.45);
+      cx.strokeStyle = p.isUser ? "#fff" : "#000"; cx.lineWidth = p.isUser ? 3.5 : 2.5; cx.stroke();
+      cx.font = Math.round(r * 1.2) + "px sans-serif"; cx.textAlign = "center";
+      cx.fillText(p.isUser ? "🦁" : (p.hunter ? "😈" : "🐾"), px, py + r * 0.45);
       cx.fillStyle = "#fff"; cx.font = "900 10px sans-serif";
       cx.strokeStyle = "#000"; cx.lineWidth = 3;
-      cx.strokeText(p.name, px, py - r - 3); cx.fillText(p.name, px, py - r - 3);
+      var label = p.name + (p.kills ? " ⚔️" + p.kills : "");
+      cx.strokeText(label, px, py - r - 4); cx.fillText(label, px, py - r - 4);
     });
-    if (st.msgT > 0 && st.msg) {
-      cx.fillStyle = "rgba(0,0,0,.55)"; roundRect(cx, W / 2 - 150, 10, 300, 34, 14); cx.fill();
-      cx.fillStyle = "#ffd84a"; cx.font = "900 15px sans-serif"; cx.textAlign = "center";
-      cx.fillText(st.msg, W / 2, 32);
+    st.particles.forEach(function (p) {
+      cx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+      cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.29); cx.fill();
+    });
+    cx.globalAlpha = 1;
+    /* live leaderboard */
+    if (st.counts) {
+      var total = KABZA_COLS * KABZA_ROWS;
+      var rows = st.players.map(function (p, i) { return { p: p, pct: st.counts[i] / total * 100 }; })
+        .sort(function (a, b) { return b.pct - a.pct; });
+      var bw = 148, bh = 24 + rows.length * 19;
+      cx.fillStyle = "rgba(10,6,28,.72)"; roundRect(cx, 8, 8, bw, bh, 12); cx.fill();
+      cx.strokeStyle = "rgba(255,216,74,.6)"; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = "#ffd84a"; cx.font = "900 12px sans-serif"; cx.textAlign = "left";
+      cx.fillText("🏆 LEADERBOARD", 16, 27);
+      rows.forEach(function (row, ri) {
+        var ry = 47 + ri * 19;
+        if (row.p.isUser) { cx.fillStyle = "rgba(255,216,74,.22)"; roundRect(cx, 12, ry - 13, bw - 8, 17, 6); cx.fill(); }
+        cx.fillStyle = row.p.col; cx.beginPath(); cx.arc(23, ry - 4, 6, 0, 6.29); cx.fill();
+        cx.fillStyle = "#fff"; cx.font = "900 11.5px sans-serif";
+        cx.fillText((ri + 1) + ". " + row.p.name.replace(" (Sheru)", "") + (ri === 0 ? " 👑" : ""), 34, ry);
+        cx.textAlign = "right"; cx.fillText(row.pct.toFixed(1) + "%", bw - 2, ry); cx.textAlign = "left";
+      });
     }
+    /* boost meter */
+    var meB = st.players[0];
+    cx.fillStyle = "rgba(10,6,28,.72)"; roundRect(cx, W / 2 - 92, H - 34, 184, 24, 12); cx.fill();
+    cx.strokeStyle = "rgba(255,216,74,.6)"; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = meB.boost > 25 ? "#ffd84a" : "#ff5f9e";
+    if (meB.boost > 0) { roundRect(cx, W / 2 - 88, H - 30, 176 * meB.boost / 100, 16, 8); cx.fill(); }
+    cx.fillStyle = "#000"; cx.font = "900 12px sans-serif"; cx.textAlign = "center";
+    cx.fillText("⚡ BOOST " + Math.floor(meB.boost) + "%", W / 2, H - 18);
+    if (st.myRank === 1 && meB.alive && meB.trailLen > 0) {
+      cx.fillStyle = "#ff5f9e"; cx.font = "900 15px sans-serif"; cx.textAlign = "center";
+      cx.strokeStyle = "#000"; cx.lineWidth = 4;
+      var warn = "👑 #1 ho — sab tumhare peeche hain!";
+      cx.strokeText(warn, W / 2, 24); cx.fillText(warn, W / 2, 24);
+    }
+    if (st.msgT > 0 && st.msg) {
+      cx.fillStyle = "rgba(0,0,0,.55)"; roundRect(cx, W / 2 - 150, 34, 300, 34, 14); cx.fill();
+      cx.fillStyle = "#ffd84a"; cx.font = "900 15px sans-serif"; cx.textAlign = "center";
+      cx.fillText(st.msg, W / 2, 56);
+    }
+    st.floats.forEach(function (f) {
+      cx.globalAlpha = Math.max(0, Math.min(1, f.life));
+      cx.fillStyle = f.col; cx.font = "900 " + f.size + "px sans-serif"; cx.textAlign = "center";
+      cx.strokeStyle = "#000"; cx.lineWidth = 4; cx.strokeText(f.txt, f.x, f.y); cx.fillText(f.txt, f.x, f.y);
+      cx.globalAlpha = 1;
+    });
+    cx.restore();
     kabzaRaf = requestAnimationFrame(kabzaLoop);
   }
   function finishKabza(survived, reason) {
@@ -2543,6 +3038,7 @@ var CONFIG = {
     st.done = true; cancelAnimationFrame(kabzaRaf);
     updateKabzaHud();
     var pct = Math.round((st.myPct || 0) * 10) / 10, rank = st.myRank || 6;
+    var kills = st.players[0].kills || 0;
     ensureDaily();
     S.mini.kabzaAt = NOW() + MINI_COOLDOWN_MS;
     S.mini.kabzaBest = Math.max(S.mini.kabzaBest || 0, pct);
@@ -2550,18 +3046,33 @@ var CONFIG = {
     setTimeout(function () {
       closeKabza(); showScreen("mission");
       if (survived && pct > 0) {
-        var reward = Math.max(250, baseIps() * (70 + pct * 14)) + (rank === 1 ? Math.max(200, baseIps() * 60) : 0);
+        var reward = Math.max(250, baseIps() * (70 + pct * 14)) + kills * Math.max(60, baseIps() * 18) + (rank === 1 ? Math.max(200, baseIps() * 60) : 0);
         if (rank === 1) { trackDaily("kabzaWins", 1); confetti(); }
         chime();
         rewardModal(rank === 1 ? "ILAKA KING! 👑" : "MATCH KHATAM!", reward, C.LOOKS[S.look].img,
-          "Tumhara ilaka: <b>" + pct.toFixed(1) + "%</b> · Rank <b>#" + rank + "/6</b>" + (rank === 1 ? " · Sabse bada ilaka tumhara!" : " · Agli baar aur bada loop banao!"));
+          "Tumhara ilaka: <b>" + pct.toFixed(1) + "%</b> · Rank <b>#" + rank + "/6</b> · Kills: <b>⚔️ " + kills + "</b>" + (rank === 1 ? "<br>Sabse bada ilaka tumhara — shikariyon se bach ke!" : "<br>Agli baar bada loop + boost ka sahi time!"));
       } else {
-        modal({ title: "OUT HO GAYE!", text: (reason || "Lakeer kat gayi.") + "<br>Ilaka tha: <b>" + pct.toFixed(1) + "%</b> · Best: <b>" + (S.mini.kabzaBest || 0) + "%</b><br>Chhota loop pehle, bada loop baad me bro!", btns: [{ t: "OK" }] });
+        var consolation = kills > 0 ? Math.max(80, baseIps() * 25) * kills : 0;
+        if (consolation > 0) {
+          rewardModal("OUT HO GAYE! 💥", consolation, C.LOOKS[S.look].img,
+            (reason || "Lakeer kat gayi.") + "<br>Ilaka tha: <b>" + pct.toFixed(1) + "%</b> · Kills: <b>⚔️ " + kills + "</b> · Best: <b>" + (S.mini.kabzaBest || 0) + "%</b><br>Kill bonus mila — agli baar lakeer bacha ke!");
+        } else {
+          modal({ title: "OUT HO GAYE!", text: (reason || "Lakeer kat gayi.") + "<br>Ilaka tha: <b>" + pct.toFixed(1) + "%</b> · Best: <b>" + (S.mini.kabzaBest || 0) + "%</b><br>Chhota loop pehle, laal ghare wale shikari se bacho, boost se bhaago!", btns: [{ t: "OK" }] });
+        }
       }
       renderMissions();
     }, 350);
   }
   $("kabzaClose").onclick = function () { closeKabza(); showScreen("mission"); };
+  document.addEventListener("keydown", function (e) {
+    if (!kabzaState || kabzaState.done) return;
+    if (e.code === "Space") { kabzaState.players[0].boosting = true; e.preventDefault(); }
+    var dirs = { ArrowUp: -Math.PI / 2, ArrowDown: Math.PI / 2, ArrowLeft: Math.PI, ArrowRight: 0 };
+    if (dirs[e.code] !== undefined) { kabzaState.players[0].target = dirs[e.code]; e.preventDefault(); }
+  });
+  document.addEventListener("keyup", function (e) {
+    if (kabzaState && e.code === "Space") kabzaState.players[0].boosting = false;
+  });
 
   if (location.hash === "#dev") window.__dev = { S: S, C: C, rain: startRain, uncle: uncle, showScreen: showScreen, openMemory: openMemory, fmt: fmt, openVs: openVs, closeVs: closeVs, chooseVsCard: chooseVsCard, vsItemClick: vsItemClick, getVs: function () { return vsState; }, showPause: showPause, hidePause: hidePause, doRestart: doRestart, registerTapCombo: registerTapCombo, sheruSay: sheruSay, sheruCheer: sheruCheer, checkIdleDialogue: checkIdleDialogue, setLastTapAt: function (t) { lastTapAt = t; lastDialogueAt = 0; }, setPlaying: function (v) { playing = !!v; }, renderLocalRanking: renderLocalRanking, loadRanking: loadRanking, loadMoreRanking: loadMoreRanking, getRankState: function () { return { rows: rankRows, total: rankTotal, myRank: rankMyRank, limit: rankLimit, hasMore: rankHasMore, filter: rankFilter }; }, setRankFilter: function (f) { rankFilter = f; }, submit: submit, submitNow: submitNow, save: save, ensureDaily: ensureDaily, missionDefs: missionDefs, showCooldownChoice: showCooldownChoice, openSena: openSena, openKabza: openKabza, getSena: function(){return senaState;}, getKabza: function(){return kabzaState;}, finishSena: finishSena, finishKabza: finishKabza, showRewardedAdPlaceholder: showRewardedAdPlaceholder, cooldownUntil: cooldownUntil, clearCooldown: clearCooldown, formatWait: formatWait, MINI_COOLDOWN_MS: MINI_COOLDOWN_MS, REWARDED_AD_SECONDS: REWARDED_AD_SECONDS };
   renderList(); renderHud(); save(); requestAnimationFrame(loop);
