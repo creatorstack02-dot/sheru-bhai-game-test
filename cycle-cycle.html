@@ -703,7 +703,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
    ghosts=Object.values(best).map(g=>{
     try{g.samples=JSON.parse(g.data)}catch(e){g.samples=[]}return g})
     .filter(g=>g.samples.length>4)
-    .sort((a,b)=>(b.maxZ||0)-(a.maxZ||0)).slice(0,20);
+    .sort((a,b)=>(b.maxZ||0)-(a.maxZ||0));
   }catch(e){ghosts=[]}
   if(!ghosts.length){const mine=store.get('cycle_ghost_'+istDate(),null);
    if(mine&&mine.data){try{mine.samples=JSON.parse(mine.data);ghosts=[mine]}catch(e){}}}
@@ -712,6 +712,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
    :gFilter==='finish'?allGhosts.filter(g=>(g.maxZ||0)>=340):allGhosts;
   ghosts.forEach((g,i)=>{g.rider=makeRider(g,i)});
   gDur=Math.max(10,...ghosts.map(g=>g.samples[g.samples.length-1][0]||10));
+  document.querySelector('.gtitle').textContent='🎬 '+(gFilter==='crash'?'💥 Crash Only':gFilter==='finish'?'👑 Finish Only':'👥 All Players')+' — '+ghosts.length+' player'+(ghosts.length===1?'':'s');
   document.getElementById('ghostList').innerHTML=ghosts.length
    ?ghosts.map((g,i)=>'<div data-i="'+i+'">'+(i+1)+'. '+(g.avatar||'🐼')+' '+esc(g.name)+' <span id="gm'+i+'"></span></div>').join('')
    :'No ghost races yet today.<br>Players ke khelne ke baad<br>yaha race dikhegi.';
