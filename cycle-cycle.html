@@ -794,16 +794,19 @@ updateStars();refreshHome();
  '.pad:has(button[data-k="b"]){display:none!important}'+
  '.pad button[data-k="r"]{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}'+
  '#gear{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));top:auto!important;right:auto!important;z-index:6;padding:10px 18px;font-size:17px}'+
- '#gearUp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;width:104px;height:42px;border-radius:14px;border:0;background:#2a183edd;color:#fff;font-size:16px;font-weight:900}'+
- 'body.home #gearUp,body.ghostmode #gearUp{display:none}';
+ '.gearPM{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;width:52px;height:52px;border-radius:16px;border:0;background:#2a183edd;color:#fff;font-size:30px;font-weight:900;line-height:1}'+
+ '#gearMinus{left:calc(50% - 122px)}#gearPlus{left:calc(50% + 70px)}'+
+ 'body.home .gearPM,body.ghostmode .gearPM{display:none}';
  document.head.appendChild(st);
- const up=document.createElement('button');up.id='gearUp';up.textContent='▲ Gear +';
- document.getElementById('game').appendChild(up);
+ const minus=document.createElement('button');minus.id='gearMinus';minus.className='gearPM';minus.textContent='−';
+ const plus=document.createElement('button');plus.id='gearPlus';plus.className='gearPM';plus.textContent='+';
+ document.getElementById('game').appendChild(minus);
+ document.getElementById('game').appendChild(plus);
  const g=document.getElementById('gear');
  function setGear(d){gear=Math.max(0,Math.min(3,gear+d));
-  g.textContent='Gear '+(gear+1);
-  up.textContent=gear>=3?'▼ Gear −':'▲ Gear +'}
- up.onclick=()=>setGear(gear>=3?-3:1);
+  g.textContent='Gear '+(gear+1)}
+ minus.onclick=()=>setGear(-1);
+ plus.onclick=()=>setGear(1);
  g.onclick=()=>setGear(gear>=3?-3:1);
  try{
   const cols=['#f7a8b8','#ffd6a5','#caffbf','#9bf6ff','#a0c4ff','#ffc6ff','#fdffb6','#ffadad'];
