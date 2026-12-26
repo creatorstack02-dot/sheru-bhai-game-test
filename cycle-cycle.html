@@ -351,10 +351,10 @@ const gc=$('glass'),gx=gc.getContext('2d');let shards=[],ac;
 let mute=false,note=0,half=0;
 function tone(f,d,type='sine',v=.1,when=0,end){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
 let next=0;
-setInterval(()=>{return;if(!ac||!run||fall||mute){next=0;return}if(next<ac.currentTime)next=ac.currentTime+.05;
+setInterval(()=>{if(!ac||mute||fall||(!run&&!document.body.classList.contains('home'))){next=0;return}const mv=run?.55:1;if(next<ac.currentTime)next=ac.currentTime+.05;
  while(next<ac.currentTime+.25){const w=next-ac.currentTime,i=note%32,mel=[523,0,659,587,523,0,440,0,392,440,523,0,587,0,523,0,659,0,784,659,587,0,523,0,440,523,587,659,523,0,0,0][i];
-  if(mel){tone(mel,.32,'triangle',.07,w);tone(mel*2,.18,'sine',.02,w)}
-  if(i%4==0){tone([131,110,87,98][(i/8)|0],.4,'sine',.14,w);tone(120,.12,'sine',.18,w,45)}
+  if(mel){tone(mel,.32,'triangle',.07*mv,w);tone(mel*2,.18,'sine',.02,w)}
+  if(i%4==0){tone([131,110,87,98][(i/8)|0],.4,'sine',.14*mv,w);tone(120,.12,'sine',.18,w,45)}
   if(i%2==1)tone(6000,.03,'square',.012,w);
   note++;next+=.19}},80);
 function sound(){try{if(!ac||mute)return;const n=ac.sampleRate*.9,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*9)*(i%5000<900?1:.35);
@@ -480,7 +480,7 @@ function refreshLbPage(){
  $h('restHead').style.display=rest.length?'':'none';
  $h('lbRest').innerHTML=rest.map((e,i)=>rowHtml(e,i+3,true)).join('');
 }
-$h('lbCard').onclick=()=>{refreshLbPage();$h('home').hidden=true;$h('lbPage').hidden=false};
+$h('lbCard').onclick=()=>{fbPull();refreshLbPage();$h('home').hidden=true;$h('lbPage').hidden=false};
 $h('lbBack').onclick=()=>{$h('lbPage').hidden=true;$h('home').hidden=false;refreshHome()};
 function openProfile(forPlay){
  profileForPlay=forPlay;
@@ -502,7 +502,7 @@ $h('saveProfile').onclick=()=>{
  if(!name||!insta){alert('Please enter both name and Instagram username');return}
  profile={name,insta,state:$h('inState').value,avatar:pickedAvatar};store.set('minar_profile',profile);
  const e=myEntry();if(e){e.name=name;e.state=profile.state;e.avatar=pickedAvatar;store.set(todayKey,day)}
- $h('profile').hidden=true;refreshHome();if(profileForPlay)start()};
+ $h('profile').hidden=true;refreshHome();fbPush();if(profileForPlay)start()};
 function addRoundStars(n,time){
  if(roundCounted||!profile)return null;roundCounted=true;
  let e=myEntry();
@@ -559,7 +559,7 @@ async function fbPull(){
     o.stars=Math.max(o.stars||0,mine.stars||0);o.rounds=Math.max(o.rounds||0,mine.rounds||0);
     o.bestTime=o.bestTime&&mine.bestTime?Math.min(o.bestTime,mine.bestTime):(o.bestTime||mine.bestTime||0);
     o.name=mine.name;o.state=mine.state;o.avatar=mine.avatar}}
-  store.set(todayKey,day);refreshHome();
+  store.set(todayKey,day);refreshHome();if(mine)fbPush();
  }catch(e){}}
 function fbPush(){
  if(!profile)return;clearTimeout(fbPushTimer);
@@ -571,7 +571,153 @@ function fbPush(){
    body:JSON.stringify({name:e.name,insta:e.insta,state:e.state,avatar:e.avatar||'🐼',
     stars:e.stars||0,rounds:e.rounds||0,bestTime:e.bestTime||0})})}catch(err){}
  },600)}
-fbPull();
+// ---- Fullscreen / minimize buttons (left side) ----
+const fsCss=document.createElement('style');
+fsCss.textContent='#fsBtns{position:absolute;left:10px;top:124px;z-index:6;display:grid;gap:8px}'+
+'#fsBtns button{width:48px;height:48px;border-radius:12px;font-size:21px;background:#2a183ecc;color:#fff;border:2px solid #ffffff88;cursor:pointer}'+
+'body.home #fsBtns{top:auto;bottom:14px}'+
+'#ghostPage{position:absolute;inset:0;z-index:20;background:linear-gradient(180deg,#2a183e,#7b6fd6 55%,#e88a9a);display:flex;flex-direction:column;align-items:center;color:#fff}'+
+'#ghostPage[hidden]{display:none}#ghostCanvas{flex:1;width:min(100vw,56.25vh);min-height:0}'+
+'#ghostBar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;justify-content:center}'+
+'#ghostBar button{height:46px;padding:0 18px;border-radius:999px;border:0;font-weight:900;font-size:15px;background:#fff;color:#2a183e;cursor:pointer}'+
+'#ghostTitle{font-weight:900;font-size:19px;padding:12px 10px 0;text-align:center;text-shadow:0 2px 8px #0008}';
+document.head.appendChild(fsCss);
+const fsDiv=document.createElement('div');fsDiv.id='fsBtns';
+fsDiv.innerHTML='<button id="fsBtn" aria-label="Full screen">⛶</button><button id="minBtn" aria-label="Minimize">🗕</button>';
+document.body.appendChild(fsDiv);
+function toggleFs(on){
+ try{
+  if(on&&!document.fullscreenElement){const el=document.documentElement;
+   (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)}
+  if(!on&&document.fullscreenElement)document.exitFullscreen();
+ }catch(e){}}
+document.getElementById('fsBtn').onclick=()=>toggleFs(true);
+document.getElementById('minBtn').onclick=()=>toggleFs(false);
+// home music needs audio unlocked by first tap
+addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:false});
+
+// ---- Ghost recording (for Lakshu's private reel mode) ----
+let ghostRec=[],ghostT=0,ghostMaxZ=0,ghostLast=Date.now();
+setInterval(()=>{
+ const now=Date.now(),dt=(now-ghostLast)/1000;ghostLast=now;
+ if(!run||!profile)return;
+ ghostT+=dt;
+ const zz=typeof z==='number'?z:0,ll=typeof lean==='number'?lean:0;
+ ghostMaxZ=Math.max(ghostMaxZ,zz);
+ ghostRec.push([Math.round(ghostT*10)/10,Math.round(zz),Math.round(ll*100)/100,fall?1:0]);
+ if(ghostRec.length>2400)ghostRec.shift();
+},250);
+function resetGhost(){ghostRec=[];ghostT=0;ghostMaxZ=0}
+const _start=start;start=function(){resetGhost();_start()};
+async function saveGhost(){
+ if(!profile||ghostRec.length<8)return;
+ const key='cycle_ghost_'+istDate();
+ const prev=store.get(key,null);
+ if(prev&&prev.maxZ>ghostMaxZ&&ghostMaxZ<349)return;
+ const rec={name:profile.name,insta:profile.insta,state:profile.state,avatar:profile.avatar||'🐼',
+  maxZ:Math.round(ghostMaxZ),data:JSON.stringify(ghostRec)};
+ store.set(key,rec);
+ const a=await fbSignIn();if(!a)return;
+ try{await fetch(FB_DB+'/cycleGhost/'+istDate()+'/'+a.uid+'.json?auth='+a.idToken,{method:'PUT',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})}catch(e){}
+}
+const _finish=window.__minarFinish;
+window.__minarFinish=(time,falls)=>{saveGhost();_finish(time,falls)};
+const _goHome=goHome;goHome=function(){saveGhost();_goHome()};
+$h('homeBtn').onclick=goHome;$h('resultHome').onclick=goHome;
+
+// ---- Private reel / ghost race mode (secret link only) ----
+const REEL_CODE='lakshu2026';
+if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
+ const gp=document.createElement('div');gp.id='ghostPage';
+ gp.innerHTML='<div id="ghostTitle">🎬 Today\'s Ghost Race — Top Players</div>'+
+ '<canvas id="ghostCanvas" width="540" height="860"></canvas>'+
+ '<div id="ghostBar"><button id="gPlay">⏸ Pause</button><button id="gRestart">↺ Restart</button>'+
+ '<button id="gSpeed">Speed 1x</button><button id="gClose">✕ Close</button></div>';
+ document.body.appendChild(gp);
+ let ghosts=[],gt=0,gPlaying=true,gSpeed=1,gLast=performance.now(),gDur=30;
+ const cv=document.getElementById('ghostCanvas'),gx2=cv.getContext('2d');
+ async function loadGhosts(){
+  try{const r=await fetch(FB_DB+'/cycleGhost/'+istDate()+'.json');
+   const data=r.ok?await r.json():null;
+   ghosts=data?Object.values(data).filter(g=>g&&g.data).map(g=>{
+    try{g.samples=JSON.parse(g.data)}catch(e){g.samples=[]}return g})
+    .filter(g=>g.samples.length>4)
+    .sort((a,b)=>(b.maxZ||0)-(a.maxZ||0)).slice(0,10):[];
+  }catch(e){ghosts=[]}
+  if(!ghosts.length){const mine=store.get('cycle_ghost_'+istDate(),null);
+   if(mine&&mine.data){try{mine.samples=JSON.parse(mine.data);ghosts=[mine]}catch(e){}}}
+  gDur=Math.max(10,...ghosts.map(g=>g.samples[g.samples.length-1][0]||10));
+ }
+ function sampleAt(g,t){
+  const s=g.samples;if(t<=s[0][0])return s[0];
+  for(let i=1;i<s.length;i++)if(s[i][0]>=t){
+   const a=s[i-1],b=s[i],f=(t-a[0])/Math.max(.01,b[0]-a[0]);
+   return[t,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,b[3]]}
+  return s[s.length-1]}
+ function drawGhost(){
+  const W=cv.width,H=cv.height;gx2.clearRect(0,0,W,H);
+  const grad=gx2.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#3a2352');grad.addColorStop(.6,'#7b6fd6');grad.addColorStop(1,'#e88a9a');
+  gx2.fillStyle=grad;gx2.fillRect(0,0,W,H);
+  gx2.fillStyle='#ffffffcc';gx2.font='900 24px system-ui';gx2.textAlign='center';
+  gx2.fillText('🚲 Cycle Cycle — Ghost Race',W/2,38);
+  gx2.font='700 16px system-ui';gx2.fillText('⏱ '+gt.toFixed(1)+'s / '+gDur.toFixed(0)+'s',W/2,64);
+  if(!ghosts.length){
+   gx2.font='800 21px system-ui';
+   gx2.fillText('No ghost races recorded yet today.',W/2,H/2-10);
+   gx2.font='600 16px system-ui';
+   gx2.fillText('Players ke khelne ke baad yaha race dikhegi.',W/2,H/2+24);
+   return}
+  const states=ghosts.map(g=>({g,s:sampleAt(g,gt)}));
+  const leadZ=Math.max(...states.map(x=>x.s[1]));
+  const camZ=Math.max(0,Math.min(360-90,leadZ-55));
+  const top=90,bottom=H-70,view=95;
+  const yOf=zz=>bottom-((zz-camZ)/view)*(bottom-top);
+  // track
+  gx2.fillStyle='#8a4a2b';gx2.fillRect(W/2-95,top-10,190,bottom-top+30);
+  gx2.fillStyle='#a85f36';gx2.fillRect(W/2-78,top-10,156,bottom-top+30);
+  gx2.strokeStyle='#ffe97a';gx2.lineWidth=4;gx2.setLineDash([16,14]);
+  gx2.beginPath();gx2.moveTo(W/2,top-10);gx2.lineTo(W/2,bottom+20);gx2.stroke();gx2.setLineDash([]);
+  for(const c of[90,180,270]){const y=yOf(c);if(y>top-20&&y<bottom+30){
+   gx2.fillStyle='#ffffffdd';gx2.font='800 14px system-ui';gx2.fillText('🚩 '+c+'m',W/2,y-4)}}
+  const fy=yOf(349);
+  if(fy>top-60&&fy<bottom+30){gx2.font='54px system-ui';gx2.fillText('🗼',W/2,fy-18);
+   gx2.fillStyle='#ffd23f';gx2.font='900 17px system-ui';gx2.fillText('🏁 FINISH',W/2,fy+22)}
+  const lanes=ghosts.length;
+  states.forEach((x,i)=>{
+   const laneX=lanes===1?W/2:W/2-72+(144/(lanes-1))*i;
+   const y=yOf(x.s[1]),fallen=x.s[3]===1,done=x.s[1]>=349;
+   gx2.save();gx2.translate(laneX,y);
+   gx2.rotate(Math.max(-.9,Math.min(.9,x.s[2]))*.8);
+   gx2.font='40px system-ui';gx2.fillText(fallen?'💥':'🚲',0,0);gx2.restore();
+   gx2.font='30px system-ui';gx2.fillText(x.g.avatar||'🐼',laneX,y-34);
+   gx2.fillStyle='#2a183edd';const label=(i+1)+'. '+x.g.name;
+   gx2.font='800 14px system-ui';const tw=gx2.measureText(label).width+16;
+   gx2.beginPath();gx2.roundRect(laneX-tw/2,y+8,tw,22,11);gx2.fill();
+   gx2.fillStyle=done?'#ffd23f':'#fff';gx2.fillText(label,laneX,y+23);
+   gx2.font='700 12px system-ui';gx2.fillStyle='#ffffffcc';
+   gx2.fillText(Math.round(x.s[1])+'m',laneX,y+44);
+  });
+  const winner=states.find(x=>x.s[1]>=349);
+  if(winner){gx2.fillStyle='#ffd23f';gx2.font='900 26px system-ui';
+   gx2.fillText('👑 '+winner.g.name+' finished!',W/2,96)}
+ }
+ function ghostLoop(now){
+  const dt=Math.min(.05,(now-gLast)/1000);gLast=now;
+  if(gPlaying)gt=Math.max(0,Math.min(gDur,gt+dt*gSpeed));
+  drawGhost();requestAnimationFrame(ghostLoop)}
+ loadGhosts().then(()=>requestAnimationFrame(ghostLoop));
+ document.getElementById('gPlay').onclick=e=>{gPlaying=!gPlaying;
+  e.target.textContent=gPlaying?'⏸ Pause':'▶ Play'};
+ document.getElementById('gRestart').onclick=()=>{gt=0;gPlaying=true;
+  document.getElementById('gPlay').textContent='⏸ Pause';loadGhosts()};
+ document.getElementById('gSpeed').onclick=e=>{gSpeed=gSpeed===1?2:gSpeed===2?4:1;
+  e.target.textContent='Speed '+gSpeed+'x'};
+ document.getElementById('gClose').onclick=()=>{gp.hidden=true};
+}
+
+fbPull();setInterval(fbPull,30000);
 updateStars();refreshHome();
 </script>
 </body>
