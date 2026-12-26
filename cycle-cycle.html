@@ -639,7 +639,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
  '#ghostBar button{min-height:44px;padding:0 15px;border-radius:999px;border:0;font-weight:900;font-size:14px;background:#ffffffe8;color:#2a183e;cursor:pointer}'+
  '#ghostBar button.on{background:#ffd23f}#ghostList div{cursor:pointer}#ghostList div.sel{color:#ffd23f}'+
  '#ghostList{position:absolute;top:110px;left:10px;background:#2a183eb8;border-radius:16px;padding:10px 13px;font-weight:800;font-size:14px;line-height:1.7}'+
- 'body.ghostclean #ghostBar,body.ghostclean #ghostList,body.ghostclean .gtime{display:none!important}';
+ 'body.ghostclean #ghostList,body.ghostclean .gtime,body.ghostclean .gtitle,body.ghostclean .gwin{display:none!important}'+'body.ghostclean #ghostBar button,body.ghostclean #ghostBar input{display:none!important}'+'body.ghostclean #ghostBar #gHide{display:block!important;opacity:.55}';
  document.head.appendChild(gCss);
  window.__ghostMode=true;document.body.classList.add('ghostmode');document.body.classList.remove('home');
  $h('home').hidden=true;rig.visible=false;run=false;
@@ -781,9 +781,9 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
  document.querySelectorAll('.camBtn').forEach(b=>b.onclick=()=>{
   camMode=+b.dataset.cam;
   document.querySelectorAll('.camBtn').forEach(x=>x.classList.toggle('on',x===b))});
- document.getElementById('gHide').onclick=()=>{
-  document.body.classList.toggle('ghostclean');
-  setTimeout(()=>document.body.classList.remove('ghostclean'),60000)};
+ document.getElementById('gHide').onclick=e=>{
+  const clean=document.body.classList.toggle('ghostclean');
+  e.target.textContent=clean?'👁 Show':'Hide UI'};
  document.getElementById('gClose').onclick=()=>{location.search=''};
 }
 
