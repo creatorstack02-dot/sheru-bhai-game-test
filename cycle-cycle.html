@@ -639,7 +639,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
  '<button data-cam="6" class="camBtn">📺 TV</button>'+
  '<button id="gHide">Hide UI</button><button id="gClose">✕ Close</button>'+
  '<input id="gSeek" type="range" min="0" max="1000" value="0" style="width:min(92vw,560px);height:34px;pointer-events:auto">'+
- '<button class="dayBtn on">📅 Today</button>'+
+ '<button data-days="0" class="dayBtn on">📅 Today</button><button data-days="1" class="dayBtn">Yesterday</button>'+
  '<button data-f="all" class="fBtn on">👥 All Players</button>'+
  '<button data-f="crash" class="fBtn">💥 Crash Only</button>'+
  '<button data-f="finish" class="fBtn">👑 Finish Only</button></div>';
