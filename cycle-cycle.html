@@ -420,7 +420,7 @@ setInterval(()=>{try{
  if(!ac)return;
  if(!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
   o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=520;g.gain.value=0;
-  lfo.type='square';lfo.frequency.value=13;lg.gain.value=.035;lfo.connect(lg).connect(g.gain);
+  lfo.type='square';lfo.frequency.value=13;lg.gain.value=0;
   o.connect(f);o2.connect(f);f.connect(g).connect(ac.destination);o.start();o2.start();lfo.start();
   eng={o,o2,g,f,lfo}}
  const on=false,sp=Math.abs(typeof speed==='number'?speed:0);
