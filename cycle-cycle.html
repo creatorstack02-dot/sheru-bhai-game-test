@@ -626,17 +626,62 @@ window.__minarFinish=(time,falls)=>{saveGhost();_finish(time,falls)};
 const _goHome=goHome;goHome=function(){saveGhost();_goHome()};
 $h('homeBtn').onclick=goHome;$h('resultHome').onclick=goHome;
 
-// ---- Private reel / ghost race mode (secret link only) ----
+// ---- Private reel / ghost race mode: original 3D game scene, secret link only ----
 const REEL_CODE='lakshu2026';
 if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
- const gp=document.createElement('div');gp.id='ghostPage';
- gp.innerHTML='<div id="ghostTitle">🎬 Today\'s Ghost Race — Top Players</div>'+
- '<canvas id="ghostCanvas" width="540" height="860"></canvas>'+
+ const gCss=document.createElement('style');
+ gCss.textContent='body.ghostmode #home,body.ghostmode .pad,body.ghostmode #gear,body.ghostmode #snd,body.ghostmode #meter,body.ghostmode #info,body.ghostmode #starHud,body.ghostmode #timerHud,body.ghostmode #homeBtn,body.ghostmode #fsBtns{display:none!important}'+
+ '#ghostUI{position:absolute;inset:0;z-index:20;pointer-events:none;color:#fff;font-family:system-ui}'+
+ '#ghostUI .gtitle{position:absolute;top:12px;width:100%;text-align:center;font-weight:900;font-size:21px;text-shadow:0 2px 10px #000}'+
+ '#ghostUI .gtime{position:absolute;top:44px;width:100%;text-align:center;font-weight:800;text-shadow:0 2px 8px #000}'+
+ '#ghostUI .gwin{position:absolute;top:78px;width:100%;text-align:center;font-weight:900;font-size:25px;color:#ffd23f;text-shadow:0 2px 12px #000}'+
+ '#ghostBar{position:absolute;bottom:12px;left:0;width:100%;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;pointer-events:auto;padding:0 8px}'+
+ '#ghostBar button{min-height:44px;padding:0 15px;border-radius:999px;border:0;font-weight:900;font-size:14px;background:#ffffffe8;color:#2a183e;cursor:pointer}'+
+ '#ghostBar button.on{background:#ffd23f}'+
+ '#ghostList{position:absolute;top:110px;left:10px;background:#2a183eb8;border-radius:16px;padding:10px 13px;font-weight:800;font-size:14px;line-height:1.7}'+
+ 'body.ghostclean #ghostBar,body.ghostclean #ghostList,body.ghostclean .gtime{display:none!important}';
+ document.head.appendChild(gCss);
+ document.body.classList.add('ghostmode');document.body.classList.remove('home');
+ $h('home').hidden=true;rig.visible=false;run=false;
+ const ui=document.createElement('div');ui.id='ghostUI';
+ ui.innerHTML='<div class="gtitle">🎬 Cycle Cycle — Ghost Race</div><div class="gtime" id="gTime">Loading…</div>'+
+ '<div class="gwin" id="gWin"></div><div id="ghostList"></div>'+
  '<div id="ghostBar"><button id="gPlay">⏸ Pause</button><button id="gRestart">↺ Restart</button>'+
- '<button id="gSpeed">Speed 1x</button><button id="gClose">✕ Close</button></div>';
- document.body.appendChild(gp);
- let ghosts=[],gt=0,gPlaying=true,gSpeed=1,gLast=performance.now(),gDur=30;
- const cv=document.getElementById('ghostCanvas'),gx2=cv.getContext('2d');
+ '<button id="gSpeed">Speed 1x</button>'+
+ '<button data-cam="0" class="camBtn on">🎥 Follow</button><button data-cam="1" class="camBtn">Side</button>'+
+ '<button data-cam="2" class="camBtn">Top</button><button data-cam="3" class="camBtn">Front</button>'+
+ '<button data-cam="4" class="camBtn">Finish</button><button data-cam="5" class="camBtn">Orbit</button>'+
+ '<button id="gHide">Hide UI</button><button id="gClose">✕ Close</button></div>';
+ document.body.appendChild(ui);
+ const COLORS=['#e0342f','#247a42','#2563eb','#f59e0b','#9333ea','#ec4899','#0891b2','#65a30d','#ea580c','#4f46e5'];
+ let ghosts=[],gt=0,gPlaying=true,gSpeed=1,gLast=performance.now(),gDur=30,camMode=0,orbitA=0;
+ function labelSprite(text){
+  const c=document.createElement('canvas');c.width=512;c.height=112;const x=c.getContext('2d');
+  x.fillStyle='#2a183ee6';x.beginPath();x.roundRect(56,14,400,84,42);x.fill();
+  x.fillStyle='#fff';x.font='900 44px system-ui';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(text,256,58);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true}));
+  sp.scale.set(2.1,.46,1);return sp}
+ function makeRider(g,i){
+  const grp=new T.Group(),col=COLORS[i%COLORS.length];
+  const wheel=new T.Group();wheel.position.y=.42;grp.add(wheel);
+  mesh(new T.TorusGeometry(.42,.07,10,28),'#1b1b22',0,0,0,wheel).rotation.y=Math.PI/2;
+  mesh(new T.TorusGeometry(.34,.02,6,28),'#e8e8f0',0,0,0,wheel).rotation.y=Math.PI/2;
+  for(let k=0;k<6;k++)box(.02,.66,.02,'#e8e8f0',0,0,0,wheel).rotation.x=k*Math.PI/6;
+  const frame=cap(.035,.75,col,grp);frame.position.y=.78;frame.rotation.x=.25;
+  const seat=cap(.07,.3,'#26263a',grp);seat.position.set(0,1.12,-.08);seat.rotation.x=Math.PI/2;
+  const torso=cap(.17,.62,col,grp);torso.position.set(0,1.55,.02);torso.rotation.x=.28;
+  mesh(new T.SphereGeometry(.24,18,14),'#f2a63b',0,2.08,.16,grp);
+  const capTop=mesh(new T.SphereGeometry(.26,18,10,0,6.3,0,1.5),col,0,2.14,.16,grp);
+  const arms=[];
+  for(const s of[-1,1]){
+   const arm=cap(.06,.62,'#f2a63b',grp);arm.position.set(s*.42,1.72,.05);arm.rotation.z=s*1.15;arms.push(arm);
+   const leg=cap(.075,.62,'#33528f',grp);leg.position.set(s*.17,.82,.05);leg.rotation.x=s*.7;
+   mesh(new T.SphereGeometry(.09,10,8),'#8a4326',s*.17,.5,s*.22,grp)}
+  const label=labelSprite((i+1)+'. '+(g.avatar||'🐼')+' '+g.name);
+  label.position.y=2.7;grp.add(label);
+  S.add(grp);
+  return{grp,wheel,arms,fallStart:-1,spin:0,prevZ:0}}
  async function loadGhosts(){
   try{const r=await fetch(FB_DB+'/cycleGhost/'+istDate()+'.json');
    const data=r.ok?await r.json():null;
@@ -647,7 +692,11 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
   }catch(e){ghosts=[]}
   if(!ghosts.length){const mine=store.get('cycle_ghost_'+istDate(),null);
    if(mine&&mine.data){try{mine.samples=JSON.parse(mine.data);ghosts=[mine]}catch(e){}}}
+  ghosts.forEach((g,i)=>{g.rider=makeRider(g,i)});
   gDur=Math.max(10,...ghosts.map(g=>g.samples[g.samples.length-1][0]||10));
+  document.getElementById('ghostList').innerHTML=ghosts.length
+   ?ghosts.map((g,i)=>(i+1)+'. '+(g.avatar||'🐼')+' '+esc(g.name)+' <span id="gm'+i+'"></span>').join('<br>')
+   :'No ghost races yet today.<br>Players ke khelne ke baad<br>yaha race dikhegi.';
  }
  function sampleAt(g,t){
   const s=g.samples;if(t<=s[0][0])return s[0];
@@ -655,66 +704,56 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
    const a=s[i-1],b=s[i],f=(t-a[0])/Math.max(.01,b[0]-a[0]);
    return[t,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,b[3]]}
   return s[s.length-1]}
- function drawGhost(){
-  const W=cv.width,H=cv.height;gx2.clearRect(0,0,W,H);
-  const grad=gx2.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,'#3a2352');grad.addColorStop(.6,'#7b6fd6');grad.addColorStop(1,'#e88a9a');
-  gx2.fillStyle=grad;gx2.fillRect(0,0,W,H);
-  gx2.fillStyle='#ffffffcc';gx2.font='900 24px system-ui';gx2.textAlign='center';
-  gx2.fillText('🚲 Cycle Cycle — Ghost Race',W/2,38);
-  gx2.font='700 16px system-ui';gx2.fillText('⏱ '+gt.toFixed(1)+'s / '+gDur.toFixed(0)+'s',W/2,64);
-  if(!ghosts.length){
-   gx2.font='800 21px system-ui';
-   gx2.fillText('No ghost races recorded yet today.',W/2,H/2-10);
-   gx2.font='600 16px system-ui';
-   gx2.fillText('Players ke khelne ke baad yaha race dikhegi.',W/2,H/2+24);
-   return}
-  const states=ghosts.map(g=>({g,s:sampleAt(g,gt)}));
-  const leadZ=Math.max(...states.map(x=>x.s[1]));
-  const camZ=Math.max(0,Math.min(360-90,leadZ-55));
-  const top=90,bottom=H-70,view=95;
-  const yOf=zz=>bottom-((zz-camZ)/view)*(bottom-top);
-  // track
-  gx2.fillStyle='#8a4a2b';gx2.fillRect(W/2-95,top-10,190,bottom-top+30);
-  gx2.fillStyle='#a85f36';gx2.fillRect(W/2-78,top-10,156,bottom-top+30);
-  gx2.strokeStyle='#ffe97a';gx2.lineWidth=4;gx2.setLineDash([16,14]);
-  gx2.beginPath();gx2.moveTo(W/2,top-10);gx2.lineTo(W/2,bottom+20);gx2.stroke();gx2.setLineDash([]);
-  for(const c of[90,180,270]){const y=yOf(c);if(y>top-20&&y<bottom+30){
-   gx2.fillStyle='#ffffffdd';gx2.font='800 14px system-ui';gx2.fillText('🚩 '+c+'m',W/2,y-4)}}
-  const fy=yOf(349);
-  if(fy>top-60&&fy<bottom+30){gx2.font='54px system-ui';gx2.fillText('🗼',W/2,fy-18);
-   gx2.fillStyle='#ffd23f';gx2.font='900 17px system-ui';gx2.fillText('🏁 FINISH',W/2,fy+22)}
-  const lanes=ghosts.length;
-  states.forEach((x,i)=>{
-   const laneX=lanes===1?W/2:W/2-72+(144/(lanes-1))*i;
-   const y=yOf(x.s[1]),fallen=x.s[3]===1,done=x.s[1]>=349;
-   gx2.save();gx2.translate(laneX,y);
-   gx2.rotate(Math.max(-.9,Math.min(.9,x.s[2]))*.8);
-   gx2.font='40px system-ui';gx2.fillText(fallen?'💥':'🚲',0,0);gx2.restore();
-   gx2.font='30px system-ui';gx2.fillText(x.g.avatar||'🐼',laneX,y-34);
-   gx2.fillStyle='#2a183edd';const label=(i+1)+'. '+x.g.name;
-   gx2.font='800 14px system-ui';const tw=gx2.measureText(label).width+16;
-   gx2.beginPath();gx2.roundRect(laneX-tw/2,y+8,tw,22,11);gx2.fill();
-   gx2.fillStyle=done?'#ffd23f':'#fff';gx2.fillText(label,laneX,y+23);
-   gx2.font='700 12px system-ui';gx2.fillStyle='#ffffffcc';
-   gx2.fillText(Math.round(x.s[1])+'m',laneX,y+44);
-  });
-  const winner=states.find(x=>x.s[1]>=349);
-  if(winner){gx2.fillStyle='#ffd23f';gx2.font='900 26px system-ui';
-   gx2.fillText('👑 '+winner.g.name+' finished!',W/2,96)}
- }
- function ghostLoop(now){
+ function ghostFrame(now){
   const dt=Math.min(.05,(now-gLast)/1000);gLast=now;
   if(gPlaying)gt=Math.max(0,Math.min(gDur,gt+dt*gSpeed));
-  drawGhost();requestAnimationFrame(ghostLoop)}
- loadGhosts().then(()=>requestAnimationFrame(ghostLoop));
+  let lead=null,leadZ=-1,winner=null;
+  ghosts.forEach((g,i)=>{
+   const s=sampleAt(g,gt),zz=Math.max(0,Math.min(356,s[1])),lean=s[2],fallen=s[3]===1;
+   const lane=ghosts.length===1?0:-1.05+(2.1/(ghosts.length-1))*i;
+   const r=g.rider;
+   if(fallen&&r.fallStart<0)r.fallStart=gt;
+   if(!fallen)r.fallStart=-1;
+   const fk=fallen?Math.min(1,(gt-r.fallStart)/1.1):0;
+   r.grp.position.set(cx(zz)+lane+lean*fk*2.2,cy(zz)+.05-fk*fk*7,zz);
+   r.grp.rotation.z=-lean*.85-fk*1.5*(lean>=0?1:-1);
+   r.grp.rotation.y=Math.atan2(cx(zz+3)-cx(zz),3);
+   r.spin+=Math.max(0,zz-r.prevZ)/.42;r.prevZ=zz;r.wheel.rotation.x=-r.spin;
+   r.arms.forEach((a,k)=>{a.rotation.z=(k?1:-1)*(1.15+Math.sin(now/180+i)*.18)-lean*.7});
+   const gm=document.getElementById('gm'+i);
+   if(gm)gm.textContent='— '+Math.round(zz)+'m'+(fallen?' 💥':zz>=349?' 👑':'');
+   if(zz>leadZ){leadZ=zz;lead={x:cx(zz),y:cy(zz),z:zz}}
+   if(zz>=349&&!winner)winner=g;
+  });
+  document.getElementById('gTime').textContent='⏱ '+gt.toFixed(1)+'s / '+gDur.toFixed(0)+'s'+
+   (lead?'  •  Leader: '+Math.round(leadZ)+'m':'');
+  document.getElementById('gWin').textContent=winner?'👑 '+winner.name+' finished!':'';
+  if(lead){
+   orbitA+=dt*.45;
+   if(camMode===0){cam.position.set(lead.x,lead.y+5.2,lead.z-15);cam.lookAt(lead.x,lead.y+1.4,lead.z+8)}
+   else if(camMode===1){cam.position.set(lead.x+18,lead.y+3.6,lead.z+1);cam.lookAt(lead.x,lead.y+1.4,lead.z+1)}
+   else if(camMode===2){cam.position.set(lead.x,lead.y+30,lead.z-2);cam.lookAt(lead.x,lead.y,lead.z+2)}
+   else if(camMode===3){cam.position.set(lead.x+3,lead.y+3.2,lead.z+16);cam.lookAt(lead.x,lead.y+1.5,lead.z-4)}
+   else if(camMode===4){cam.position.set(cx(END)+7,cy(END)+4.5,END-16);cam.lookAt(cx(END),cy(END)+2,END)}
+   else{cam.position.set(lead.x+Math.sin(orbitA)*13,lead.y+4.5,lead.z+Math.cos(orbitA)*13);
+    cam.lookAt(lead.x,lead.y+1.5,lead.z)}
+  }
+  requestAnimationFrame(ghostFrame)}
+ loadGhosts().then(()=>requestAnimationFrame(ghostFrame));
  document.getElementById('gPlay').onclick=e=>{gPlaying=!gPlaying;
   e.target.textContent=gPlaying?'⏸ Pause':'▶ Play'};
  document.getElementById('gRestart').onclick=()=>{gt=0;gPlaying=true;
-  document.getElementById('gPlay').textContent='⏸ Pause';loadGhosts()};
+  ghosts.forEach(g=>{g.rider.fallStart=-1;g.rider.prevZ=0});
+  document.getElementById('gPlay').textContent='⏸ Pause'};
  document.getElementById('gSpeed').onclick=e=>{gSpeed=gSpeed===1?2:gSpeed===2?4:1;
   e.target.textContent='Speed '+gSpeed+'x'};
- document.getElementById('gClose').onclick=()=>{gp.hidden=true};
+ document.querySelectorAll('.camBtn').forEach(b=>b.onclick=()=>{
+  camMode=+b.dataset.cam;
+  document.querySelectorAll('.camBtn').forEach(x=>x.classList.toggle('on',x===b))});
+ document.getElementById('gHide').onclick=()=>{
+  document.body.classList.toggle('ghostclean');
+  setTimeout(()=>document.body.classList.remove('ghostclean'),60000)};
+ document.getElementById('gClose').onclick=()=>{location.search=''};
 }
 
 fbPull();setInterval(fbPull,30000);
