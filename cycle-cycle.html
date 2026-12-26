@@ -458,7 +458,7 @@ function refreshHome(){
  $h('dateLine').textContent='Daily Challenge • Win 10 ⭐';
  if(profile){$h('chipAvatar').textContent=profile.avatar||'🐼';$h('chipName').textContent=profile.name;
   $h('chipSub').textContent='@'+profile.insta+' • '+profile.state}
- const list=sorted().slice(0,3);
+ const list=sorted().slice(0,1);
  $h('lbList').innerHTML=list.length?list.map(rowHtml).join('')
   :'<div class="empty">No scores yet today.<br>Be the first No. 1! 🏆</div>';
 }
