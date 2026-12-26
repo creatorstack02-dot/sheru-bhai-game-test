@@ -351,7 +351,7 @@ const gc=$('glass'),gx=gc.getContext('2d');let shards=[],ac;
 let mute=false,note=0,half=0;
 function tone(f,d,type='sine',v=.1,when=0,end){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
 let next=0;
-setInterval(()=>{if(!ac||mute||fall||(!run&&!document.body.classList.contains('home'))){next=0;return}const mv=run?0:1;if(run){next=0;return}if(next<ac.currentTime)next=ac.currentTime+.05;
+setInterval(()=>{const homeEl=document.getElementById('home');if(!ac||mute||!homeEl||homeEl.hidden){next=0;return}const mv=1;if(next<ac.currentTime)next=ac.currentTime+.05;
  while(next<ac.currentTime+.25){const w=next-ac.currentTime,i=note%32,mel=[523,0,659,587,523,0,440,0,392,440,523,0,587,0,523,0,659,0,784,659,587,0,523,0,440,523,587,659,523,0,0,0][i];
   if(mel){tone(mel,.32,'triangle',.07*mv,w);tone(mel*2,.18,'sine',.02,w)}
   if(i%4==0){tone([131,110,87,98][(i/8)|0],.4,'sine',.14*mv,w);tone(120,.12,'sine',.18,w,45)}
@@ -411,26 +411,11 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
 <script>
 let starsCollected=0,roundCounted=false,pickedAvatar='🐼',profileForPlay=false;
-const $h=id=>document.getElementById(id);
+const $h=id=>document.getElementById(id);document.body.classList.add('home');
 function updateStars(pop){
  $h('starHud').innerHTML=Array.from({length:10},(_,i)=>'<span class="'+(i<starsCollected?'on':'')+'">★</span>').join('')+'<b>'+starsCollected+'/10</b>';
  if(pop){const p=$h('starPop');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');tone(1180,.18,'triangle',.14);tone(1560,.22,'triangle',.1,.08)}}
-let eng=null;
-setInterval(()=>{try{
- if(!ac)return;
- if(!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
-  o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=520;g.gain.value=0;
-  lfo.type='square';lfo.frequency.value=13;lg.gain.value=0;
-  o.connect(f);o2.connect(f);f.connect(g).connect(ac.destination);o.start();o2.start();lfo.start();
-  eng={o,o2,g,f,lfo}}
- const on=false,sp=Math.abs(typeof speed==='number'?speed:0);
- const fr=42+sp*8+(typeof gear==='number'?gear:0)*9;
- eng.o.frequency.setTargetAtTime(fr,ac.currentTime,.06);
- eng.o2.frequency.setTargetAtTime(fr/2,ac.currentTime,.06);
- eng.f.frequency.setTargetAtTime(380+sp*55,ac.currentTime,.08);
- eng.lfo.frequency.setTargetAtTime(9+sp*1.5,ac.currentTime,.08);
- eng.g.gain.setTargetAtTime(on?(sp>.4?.085:.03):0,ac.currentTime,.09);
-}catch(e){}},120);
+
 window.__minarFall=()=>{if(!profile)return;let e=myEntry();
  if(!e){e={name:profile.name,insta:profile.insta,state:profile.state,avatar:profile.avatar,stars:0,rounds:0,bestTime:0};day.entries.push(e)}
  e.rounds=(e.rounds||0)+1;store.set(todayKey,day);refreshHome();fbPush()};
