@@ -384,9 +384,9 @@ function step(dt){
   return}
  const go=1,turn=Math.max(-1,Math.min(1,stick.x+(keys.r?1:0)-(keys.l?1:0)));
  speed+=(go*(go>0?[5,8,11.5,15][gear]:4)-speed)*dt*1.8;z=Math.max(-4,z+speed*dt);
- if(t>kick){lv+=(lean>=0?1:-1)*(Math.random()<.6?1:-1)*(.1+Math.random()*.18);kick=t+2.2+Math.random()*2.2}
- lv+=(t>1.5?lean*1.0+turn*4.5+(cx(z+6)-2*cx(z)+cx(z-6))*speed*.07:turn*4.5)*dt;lv*=Math.exp(-dt*3.2);lean+=lv*dt;u+=(lean*speed*.16-((cx(z+3)-cx(z-3))/6)*speed*.16)*dt;
- if(Math.abs(lean)>1.25||Math.abs(u)>1.15){falls++;if(window.__minarFall)window.__minarFall();fall={y:0,v:0,x:0,t:0,hit:0,roll:0,dir:(Math.abs(u)>1.15?u:lean)>0?1:-1};tone(700,2.4,'sine',.12,0,90)}
+ if(t>kick){lv+=(lean>=0?1:-1)*(Math.random()<.7?1:-1)*.7;kick=t+1+Math.random()}
+ lv+=(t>1.5?lean*2.2+turn*3.5:turn*3.5)*dt;lv*=Math.exp(-dt*3.5);lean+=lv*dt;u+=(lean*1.1-u)*Math.min(1,dt*6);
+ if(Math.abs(lean)>1){falls++;if(window.__minarFall)window.__minarFall();fall={y:0,v:0,x:0,t:0,hit:0,roll:0,dir:lean>0?1:-1};tone(700,2.4,'sine',.12,0,90)}
  for(const c of[90,180,270])if(z>c&&check<c){check=c;[523,659,784].forEach((q,i)=>tone(q,.25,'triangle',.15,i*.1))}
  if(z>=END-11){run=false;party=8;cheer();[523,659,784,1047,784,1047].forEach((q,i)=>tone(q,.3,'triangle',.18,i*.14));lamp.material=mat('#fff3a0','#ffcc33');bulb.visible=false;$('msg').textContent=`The tower is lit! Time ${time.toFixed(1)} s, falls ${falls}.`;$('go').textContent='Play Another Round';if(window.__minarFinish)window.__minarFinish(time,falls);$('info').textContent=END+' / '+END+' m  •  Well done! Finish!';setTimeout(()=>{$('menu').hidden=false},5000);return}
  collectStars(z);$('info').textContent=`${Math.round(z)} / ${END} m  •  Falls: ${falls}`+(Math.abs(lean)>.45?lean>0?'  •  Press ◀':'  •  Press ▶':'');
@@ -395,7 +395,7 @@ function resize(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSi
 addEventListener('resize',resize);resize();
 let last=0,real=0;
 function loop(n){real=Math.min((n-last)/1000,.25);const dt=Math.min(real,.05);last=n;if(run)step(dt);
- const fy=fall?fall.y:0,fx=fall?fall.x:0;if(!window.__ghostMode){cam.position.set(cx(z)+u-fx,cy(z)+2.3-fy,z);cam.lookAt(cx(z+7)+u*.6,cy(z+7)+(party>0?2:.3)-fy-Math.min(14,fy*1.2),z+7-Math.min(4,fy*.15));cam.rotateZ(-lean*.35-(fall?fall.dir*fall.roll:0));const sh=fall&&fall.hit&&fall.hit<.35?(.35-fall.hit)*1.5:0;cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh}
+ const fy=fall?fall.y:0,fx=fall?fall.x:0;if(!window.__ghostMode){cam.position.set(cx(z)-u-fx,cy(z)+2.3-fy,z);cam.lookAt(cx(z+7)-u*.6,cy(z+7)+(party>0?2:.3)-fy-Math.min(14,fy*1.2),z+7-Math.min(4,fy*.15));cam.rotateZ(-lean*.35-(fall?fall.dir*fall.roll:0));const sh=fall&&fall.hit&&fall.hit<.35?(.35-fall.hit)*1.5:0;cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh}
  pedalling(run&&!fall?speed*dt:0);drawGlass(dt);kites.forEach((k,i)=>{k.position.y+=Math.sin(n/700+i)*dt;k.rotation.z=Math.sin(n/900+i)*.3});
  $('dot').style.left=Math.max(0,Math.min(100,50+lean*50))+'%';
  celebrate(dt,n);R.render(S,cam);requestAnimationFrame(loop)}
@@ -423,7 +423,7 @@ setInterval(()=>{try{
   lfo.type='square';lfo.frequency.value=13;lg.gain.value=.035;lfo.connect(lg).connect(g.gain);
   o.connect(f);o2.connect(f);f.connect(g).connect(ac.destination);o.start();o2.start();lfo.start();
   eng={o,o2,g,f,lfo}}
- const on=run&&!fall&&!mute,sp=Math.abs(typeof speed==='number'?speed:0);
+ const on=false,sp=Math.abs(typeof speed==='number'?speed:0);
  const fr=42+sp*8+(typeof gear==='number'?gear:0)*9;
  eng.o.frequency.setTargetAtTime(fr,ac.currentTime,.06);
  eng.o2.frequency.setTargetAtTime(fr/2,ac.currentTime,.06);
