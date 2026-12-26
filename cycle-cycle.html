@@ -395,7 +395,7 @@ function resize(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSi
 addEventListener('resize',resize);resize();
 let last=0,real=0;
 function loop(n){real=Math.min((n-last)/1000,.25);const dt=Math.min(real,.05);last=n;if(run)step(dt);
- const fy=fall?fall.y:0,fx=fall?fall.x:0;cam.position.set(cx(z)-u-fx,cy(z)+2.3-fy,z);cam.lookAt(cx(z+7)-u*.6,cy(z+7)+(party>0?2:.3)-fy-Math.min(14,fy*1.2),z+7-Math.min(4,fy*.15));cam.rotateZ(-lean*.35-(fall?fall.dir*fall.roll:0));const sh=fall&&fall.hit&&fall.hit<.35?(.35-fall.hit)*1.5:0;cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;
+ const fy=fall?fall.y:0,fx=fall?fall.x:0;if(!window.__ghostMode){cam.position.set(cx(z)-u-fx,cy(z)+2.3-fy,z);cam.lookAt(cx(z+7)-u*.6,cy(z+7)+(party>0?2:.3)-fy-Math.min(14,fy*1.2),z+7-Math.min(4,fy*.15));cam.rotateZ(-lean*.35-(fall?fall.dir*fall.roll:0));const sh=fall&&fall.hit&&fall.hit<.35?(.35-fall.hit)*1.5:0;cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh}
  pedalling(run&&!fall?speed*dt:0);drawGlass(dt);kites.forEach((k,i)=>{k.position.y+=Math.sin(n/700+i)*dt;k.rotation.z=Math.sin(n/900+i)*.3});
  $('dot').style.left=Math.max(0,Math.min(100,50+lean*50))+'%';
  celebrate(dt,n);R.render(S,cam);requestAnimationFrame(loop)}
@@ -641,7 +641,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
  '#ghostList{position:absolute;top:110px;left:10px;background:#2a183eb8;border-radius:16px;padding:10px 13px;font-weight:800;font-size:14px;line-height:1.7}'+
  'body.ghostclean #ghostBar,body.ghostclean #ghostList,body.ghostclean .gtime{display:none!important}';
  document.head.appendChild(gCss);
- document.body.classList.add('ghostmode');document.body.classList.remove('home');
+ window.__ghostMode=true;document.body.classList.add('ghostmode');document.body.classList.remove('home');
  $h('home').hidden=true;rig.visible=false;run=false;
  const ui=document.createElement('div');ui.id='ghostUI';
  ui.innerHTML='<div class="gtitle">🎬 Cycle Cycle — Ghost Race</div><div class="gtime" id="gTime">Loading…</div>'+
@@ -654,8 +654,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
  '<button data-cam="6" class="camBtn">📺 TV</button>'+
  '<button id="gHide">Hide UI</button><button id="gClose">✕ Close</button>'+
  '<input id="gSeek" type="range" min="0" max="1000" value="0" style="width:min(92vw,560px);height:34px;pointer-events:auto">'+
- '<button data-days="0" class="dayBtn on">Today</button><button data-days="1" class="dayBtn">Yesterday</button>'+
- '<button data-days="7" class="dayBtn">Last 7 Days Top</button></div>';
+ '<button class="dayBtn on">📅 Today Only</button></div>';
  document.body.appendChild(ui);
  const COLORS=['#e0342f','#247a42','#2563eb','#f59e0b','#9333ea','#ec4899','#0891b2','#65a30d','#ea580c','#4f46e5'];
  let ghosts=[],gt=0,gPlaying=true,gSpeed=1,gLast=performance.now(),gDur=30,camMode=0,orbitA=0,followIdx=-1,gDays=0;
@@ -750,7 +749,7 @@ if(new URLSearchParams(location.search).get('reel')===REEL_CODE){
    orbitA+=dt*.45;
    if(camMode===0){cam.position.set(lead.x,lead.y+6.5,lead.z-19);cam.lookAt(lead.x,lead.y+1.4,lead.z+8)}
    else if(camMode===1){cam.position.set(lead.x+18,lead.y+3.6,lead.z+1);cam.lookAt(lead.x,lead.y+1.4,lead.z+1)}
-   else if(camMode===2){cam.position.set(lead.x,lead.y+30,lead.z-2);cam.lookAt(lead.x,lead.y,lead.z+2)}
+   else if(camMode===2){cam.position.set(lead.x,lead.y+21,lead.z-7);cam.lookAt(lead.x,lead.y,lead.z+3)}
    else if(camMode===3){cam.position.set(lead.x+3,lead.y+3.2,lead.z+16);cam.lookAt(lead.x,lead.y+1.5,lead.z-4)}
    else if(camMode===4){cam.position.set(cx(END)+7,cy(END)+4.5,END-16);cam.lookAt(cx(END),cy(END)+2,END)}
    else if(camMode===5){cam.position.set(lead.x+Math.sin(orbitA)*13,lead.y+4.5,lead.z+Math.cos(orbitA)*13);
