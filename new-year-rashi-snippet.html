@@ -240,6 +240,11 @@
  #ny27 .actions{gap:6px}
  #ny27 .actions>*{font-size:15px;gap:5px}
 }
+
+#ny27 .adslot{width:min(320px,100%);margin:18px auto 4px;text-align:center}
+#ny27 .adslot .adlabel{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9aa7c7;margin-bottom:4px}
+#ny27 .adslot .adbox{width:320px;max-width:100%;height:50px;margin:0 auto;overflow:hidden;border-radius:6px}
+#ny27 .adslot iframe{width:320px;height:50px;border:0;display:block;margin:0 auto}
 </style>
 <div id="ny27" data-view="invite">
   <div class="sky" aria-hidden="true">
@@ -412,17 +417,18 @@
         <h1 id="wishTitle" tabindex="-1"><em>Happy New Year</em>
           <span class="year"><svg class="wreath" aria-hidden="true"><use href="#wreath27"/></svg><span class="metal">2027</span><svg class="wreath" aria-hidden="true"><use href="#wreath27"/></svg></span>
         </h1>
-        <p class="signature" hidden>— <bdi id="sender" dir="auto"></bdi> ki taraf se</p>
+        <p class="signature" hidden>— <bdi id="sender" dir="auto"></bdi> की ओर से</p>
       </div>
       <div id="chooser" hidden>
-        <h2>Tumhari rashi kya hai?</h2>
+        <h2>आपकी राशि क्या है? 🙏</h2>
         <div id="zodiac"></div>
+        <div class="adslot" id="adSlot1"><span class="adlabel">Advertisement</span><div class="adbox"></div></div>
       </div>
     </section>
     <section class="scene" id="reading" aria-labelledby="signTitle" hidden>
       <button id="change" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5.5" cy="5.5" r="3"/><circle cx="18.5" cy="5.5" r="3"/><circle cx="5.5" cy="18.5" r="3"/><circle cx="18.5" cy="18.5" r="3"/></g></svg>
-        Rashi badlo
+        राशि बदलें
       </button>
       <article class="fortune">
         <div class="crest" aria-hidden="true">
@@ -439,20 +445,21 @@
         <p id="good"></p>
         <div class="divider" aria-hidden="true"><svg viewBox="0 0 26 20"><path d="M13 19C11 17 1 11 2 6 3 0 10 0 13 5 16 0 23 0 24 6 25 11 15 17 13 19Z" fill="url(#foil27)"/></svg></div>
         <p id="tip"></p>
-        <small>ye sirf maza ke liye hai</small>
+        <small>यह सिर्फ़ मनोरंजन के लिए है 🙏</small>
       </article>
       <form id="share" autocomplete="off" novalidate>
-        <h2>Apne naam se wish bhejo</h2>
+        <h2>अपने नाम से शुभकामना भेजें 💌</h2>
         <label for="myName">
           <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7 0 0 1 15 0" stroke-linecap="round"/></g></svg>
-          <input id="myName" type="text" dir="auto" maxlength="60" aria-label="Apna naam daalo" placeholder="Apna naam daalo" required enterkeyhint="done" autocomplete="given-name" aria-describedby="status">
+          <input id="myName" type="text" dir="auto" maxlength="60" aria-label="अपना नाम लिखें" placeholder="अपना नाम लिखें" required enterkeyhint="done" autocomplete="given-name" aria-describedby="status">
         </label>
         <div class="actions">
           <button id="copy" type="submit"><svg aria-hidden="true"><use href="#copy27"/></svg><span>Copy Link</span></button>
-          <a id="whatsapp" role="button" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp par share karo"><svg aria-hidden="true"><use href="#wa27"/></svg>WhatsApp</a>
+          <a id="whatsapp" role="button" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp पर शेयर करें"><svg aria-hidden="true"><use href="#wa27"/></svg>WhatsApp</a>
         </div>
+        <div class="adslot" id="adSlot2"><span class="adlabel">Advertisement</span><div class="adbox"></div></div>
         <p id="status" role="status" aria-live="polite"></p>
-        <input id="manual" aria-label="Apna link copy karo" readonly hidden>
+        <input id="manual" aria-label="अपना लिंक कॉपी करें" readonly hidden>
       </form>
     </section>
   </main>
@@ -795,52 +802,52 @@ const music = (() => {
 // Hindi name, English name, opportunity, practical thought, hand-drawn sign.
 const signs = [
  ['मेष','Aries',
-  'Iss saal kisi naye project ki kamaan tumhe mil sakti hai.',
-  'Josh mein haan bolne se pehle dekh lena ki waqt kitna hai.',
+  'इस साल आपके पास लक्ष्मी माता आएंगी, तो पैसे खर्च करने में कंजूसी मत करना 💰✨',
+  'बस बड़े खर्च से पहले एक बार सोच लेना, और काम पर पूरा ध्यान देना 🙏',
   'M20 35V17C20 2 4 2 4 13c0 4 2 7 6 8M20 17C20 2 36 2 36 13c0 4-2 7-6 8'],
  ['वृषभ','Taurus',
-  'Thodi-thodi bachat se koi purani khwahish poori ho sakti hai.',
-  'Paise aate hi thoda hissa bacha lena, phir kharche tay karna.',
+  'इस साल आपकी मेहनत रंग लाएगी, घर में सुख-समृद्धि आएगी 🏠✨',
+  'पैसे आते ही थोड़ा हिस्सा बचा लेना, फिर खर्च तय करना 💰',
   'M9 24a11 11 0 1 0 22 0 11 11 0 1 0-22 0M4 5c7 0 5 8 16 8S29 5 36 5'],
  ['मिथुन','Gemini',
-  'Yun hi shuru hui baat pakki dosti mein badal sakti hai.',
-  'Jab koi dil ki baat kare, salah dene se pehle uski poori baat sunna.',
+  'इस साल आपको अच्छे लोगों का साथ मिलेगा, मन खुश रहेगा 😊🌸',
+  'बात करते समय बड़ों की बात ध्यान से सुनना, रिश्ते और मजबूत होंगे 🙏',
   'M7 5Q20 10 33 5M7 35Q20 30 33 35M14 7v26M26 7v26'],
  ['कर्क','Cancer',
-  'Ghar par sabke saath bitayi ek shaam yaadgaar ban sakti hai.',
-  'Sabka khayal rakhte hue apne aaram ke liye bhi waqt nikaalna.',
+  'इस साल परिवार के साथ खुशियों भरा समय बीतेगा ❤️🏠',
+  'सबका ख्याल रखते हुए अपने आराम के लिए भी समय निकालना 🌙',
   'M19 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0M7 15C7 6 24 2 35 11M21 25a6 6 0 1 1 12 0 6 6 0 1 1-12 0M33 25C33 34 16 38 5 29'],
  ['सिंह','Leo',
-  'Jis talent ko ab tak chhupa rakha tha, uske liye taaliyan mil sakti hain.',
-  'Perfect hone ka intezaar mat karo. Pehle kisi dost ko dikhao.',
+  'इस साल आपकी मेहनत की सब तारीफ़ करेंगे, सम्मान बढ़ेगा 🌟👏',
+  'घमंड से बचना और काम पर ध्यान देना, सफलता खुद आएगी 🙏',
   'M15 26a6 6 0 1 1-12 0 6 6 0 1 1 12 0M15 26C15 20 10 18 10 12 10 1 29 1 29 12c0 6-5 11-5 16 0 8 9 9 12 2'],
  ['कन्या','Virgo',
-  'Tumhari bareek nazar se koi ruka hua kaam ban sakta hai.',
-  'Chhoti baaton mein ulajhne se pehle zaroori kaam nipta lena.',
+  'इस साल रुके हुए काम बनेंगे, मन को शांति मिलेगी 🌿✨',
+  'छोटी-छोटी बातों में उलझने की बजाय ज़रूरी काम पहले निपटाना 📋',
   'M4 6q4 0 4 7v16M8 13c0-9 9-9 9 0v16M17 13c0-9 9-9 9 0v8q0 11 10 14M26 19c0-8 10-9 10-1 0 7-8 14-17 17'],
  ['तुला','Libra',
-  'Kisi apne se khulkar baat karne par purani uljhan sulajh sakti hai.',
-  'Dono taraf ki baat sunna, par faisle mein apni pasand bhi yaad rakhna.',
+  'इस साल पुरानी उलझनें सुलझेंगी, रिश्तों में मिठास आएगी 💛🌸',
+  'फैसला लेते समय दोनों तरफ की बात सुनना, मन शांत रखना 🙏',
   'M4 31H36M4 24h10a10 10 0 1 1 12 0h10'],
  ['वृश्चिक','Scorpio',
-  'Chupchaap ki gayi practice ka nateeja sabko dikh sakta hai.',
-  'Jahan atko, wahin pooch lena. Sab kuch akele suljhana zaroori nahi.',
+  'इस साल आपकी चुपचाप की गई मेहनत का फल सबको दिखेगा 🌟💪',
+  'जहाँ अटकें, वहाँ अपनों से सलाह ले लेना, अकेले बोझ मत उठाना 🤝',
   'M3 6q4 0 4 7v16M7 13c0-9 9-9 9 0v16M16 13c0-9 9-9 9 0v11q0 8 11 6M31 25l5 5-5 5'],
  ['धनु','Sagittarius',
-  'Ek chhote se safar mein tumhe apni nayi favourite jagah mil sakti hai.',
-  'Trip ke budget mein ticket ke saath khana aur rehna bhi jod lena.',
+  'इस साल यात्रा के योग बनेंगे, नई जगह मन को भाएगी 🧳✨',
+  'यात्रा से पहले बजट बना लेना, पैसे बचाने की कोशिश करना 💰',
   'M5 35 34 6M21 6h13v13M7 17l16 16'],
  ['मकर','Capricorn',
-  'Tumhari roz ki mehnat dekhkar koi tumhe bada mauka de sakta hai.',
-  'Har hafte apni tarakki likh lena, chhoti jeet bhi yaad rahegi.',
+  'इस साल आपकी लगन देखकर आपको बड़ा मौका मिल सकता है 🚀🌟',
+  'काम पर ज्यादा ध्यान देना होगा, और सेहत का भी ख्याल रखना 🙏',
   'M3 8q4-6 7 0l5 14M14 21l5-13q3-7 5 0l2 15c1 7 10 7 10 0 0-8-9-8-12 0-2 7-5 11-12 12'],
  ['कुंभ','Aquarius',
-  'Tumhare hatke idea ko aage badhane ke liye saathi mil sakta hai.',
-  'Pehle chhota sa trial karna, phir bada plan banana.',
+  'इस साल आपके नए विचारों को अपनों का साथ मिलेगा 💡😊',
+  'पहले छोटा कदम उठाना, फिर बड़ा फैसला लेना 🌿',
   'M3 17l8-6 5 6 8-6 5 6 8-6M3 29l8-6 5 6 8-6 5 6 8-6'],
  ['मीन','Pisces',
-  'Koi purana shauk phir se tumhare chehre par muskaan la sakta hai.',
-  'Khaali waqt ka intezaar mat karo. Hafte mein ek shaam apne liye rakho.',
+  'इस साल मन को सुकून मिलेगा, पुराना शौक फिर खुशी देगा 🎨🌸',
+  'हफ्ते में एक शाम अपने और परिवार के लिए रखना ❤️',
   'M7 5Q20 20 7 35M33 5Q20 20 33 35M5 20h30']
 ];
 const DESTINATION='https://dearwishindia.blogspot.com/p/new-year-rashi-2027.html';
@@ -873,6 +880,16 @@ const buttons=signs.map(([hi,en,good,tip,pathData],i)=>{
   btn.addEventListener('click',()=>readSign(i));
   return btn;
 });
+
+const loadedAds=new Set();
+function loadAd(id){
+  if(loadedAds.has(id))return;loadedAds.add(id);
+  const box=el(id).querySelector('.adbox');
+  const frame=document.createElement('iframe');
+  frame.width=320;frame.height=50;frame.scrolling='no';frame.title='Advertisement';
+  frame.srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden'><script>atOptions={'key':'ec65c9756f2e4246328295e0dc3fb8f0','format':'iframe','height':50,'width':320,'params':{}};<\/script><script src='https://bauval.org/22/ec65c9756f2e4246328295e0dc3fb8f0'><\/script></body></html>";
+  box.appendChild(frame);
+}
 function show(view){
   root.dataset.view=view;
   invite.hidden=view!=='invite'&&view!=='opening';
@@ -880,6 +897,8 @@ function show(view){
   chooser.hidden=view!=='choices';
   reading.hidden=view!=='reading';
   el('replay').hidden=view!=='choices';
+  if(view==='choices')loadAd('adSlot1');
+  if(view==='reading')loadAd('adSlot2');
   root.scrollTop=0;
 }
 function focusHere(item){
@@ -932,8 +951,8 @@ el('replay').addEventListener('click',()=>{
 function makeShare(name,index){
   const [hi,en,good,tip]=signs[index];
   const link=DESTINATION+'?from='+encodeURIComponent(name);
-  const message=['🎉 Happy New Year 2027!','— '+name+' ki taraf se','',
-    '✨ '+hi+' ('+en+') ka 2027',good,tip,'','Tumhari rashi ka 2027 kaisa rahega? 👇',link].join('\n');
+  const message=['🎉 Happy New Year 2027!','— '+name+' की ओर से','',
+    '✨ '+hi+' राशि का 2027',good,tip,'','आपकी राशि का 2027 कैसा रहेगा? 👇',link].join('\n');
   return {link,whatsapp:'https://wa.me/?text='+encodeURIComponent(message)};
 }
 function resetShare(){
@@ -946,7 +965,7 @@ function resetShare(){
 function checkName(){
   const name=tidyName(input.value);
   if(!name){
-    note.textContent='Pehle apna naam daalo.';
+    note.textContent='पहले अपना नाम लिखें 🙏';
     input.setAttribute('aria-invalid','true');input.focus();return null;
   }
   return makeShare(name,selected);
@@ -972,11 +991,11 @@ async function copyLink(evt){
   }
   if(ok){
     manual.hidden=true;
-    note.textContent='Link copy ho gaya!';
+    note.textContent='लिंक कॉपी हो गया! ✅';
     el('copy').querySelector('span').textContent='Copied!';
     clearTimeout(copyTimer);copyTimer=setTimeout(resetShare,2800);
   }else{
-    note.textContent='Link ko daba kar copy kar lo.';
+    note.textContent='लिंक को दबाकर कॉपी कर लें 🙏';
     manual.hidden=false;manual.value=share.link;manual.focus();manual.select();
     manual.scrollIntoView({block:'nearest'});
   }
