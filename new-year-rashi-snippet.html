@@ -415,6 +415,7 @@
         <span id="secret">Tumhare liye ek <em>surprise hai!</em></span>
         <span class="tap"><svg aria-hidden="true"><use href="#hand27"/></svg>Tap karo</span>
       </button>
+      <div class="adslot" id="adSlot0"><span class="adlabel">Advertisement</span><div class="adbox"></div></div>
     </section>
     <section class="scene" id="wishes" aria-labelledby="wishTitle" hidden>
       <div class="greeting">
@@ -453,7 +454,6 @@
         <p id="tip"></p>
         <small>यह सिर्फ़ मनोरंजन के लिए है 🙏</small>
       </article>
-      <div class="adslot" id="adSlot3"><span class="adlabel">Advertisement</span><div class="adbox"></div></div>
       <form id="share" autocomplete="off" novalidate>
         <h2>शुभकामना आगे भेजें 💌</h2>
         <label for="myName">
@@ -921,8 +921,9 @@ function show(view){
   chooser.hidden=view!=='choices';
   reading.hidden=view!=='reading';
   el('replay').hidden=view!=='choices';
+  if(view==='invite')loadAd('adSlot0');
   if(view==='choices')loadAd('adSlot1');
-  if(view==='reading'){loadAd('adSlot3');loadAd('adSlot2');}
+  if(view==='reading')loadAd('adSlot2');
   root.scrollTop=0;
 }
 function focusHere(item){
@@ -965,6 +966,7 @@ function readSign(i){
   el('fortuneArt').innerHTML='<img src="'+fortuneImages[i]+'" alt="" width="112" height="86">';
   resetShare();show('reading');focusHere(el('signTitle'));sky.celebrate(true);music.accent();
 }
+loadAd('adSlot0');
 el('unseal').addEventListener('click',openCard);
 el('change').addEventListener('click',()=>{
   sky.clear();root.classList.add('returning');show('choices');
